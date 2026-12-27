@@ -45,6 +45,13 @@ export const COUNTRIES: Country[] = [
   },
 ];
 
+// Only league competitions have a standings table, which every prediction model
+// needs - so a competition picker offers leagues, never cups. Used by the
+// predictor and the season simulator.
+export const LEAGUES: Competition[] = COUNTRIES.map(
+  (country) => country.league,
+);
+
 // European cups are shown as brackets (/bracket/:id), just like domestic cups.
 export const EUROPEAN_COMPETITIONS: Competition[] = [
   { id: 2, name: "Champions League" },

@@ -19,7 +19,7 @@
 | 24 Aug  | **Phase 2**: team search + match view (no favourites — a narrowed MVP) | [x] |
 | 7 Sep   | **Phase 3 complete**: the predictor (Poisson model)         | [x]    |
 | 28–30 Sep | **Public deployment**: live demo + professional README     | [x]    |
-| Oct     | **Phase 4 complete**: match and league simulator            | [ ]    |
+| Oct     | **Phase 4 complete**: match and league simulator            | [x]    |
 | Oct     | **Phase 5 complete**: ML model + comparison against Poisson | [ ]    |
 | Oct     | CI (GitHub Actions) + final polish                          | [ ]    |
 
@@ -288,12 +288,21 @@
 
 **Concepts covered:** the Monte Carlo method, numpy vectorisation and where it stops paying off, ABC vs Protocol, the registry pattern, composition vs inheritance, mutation testing.
 
-### Session 21 — [ ] The simulator UI ✦ MILESTONE
-- [ ] `src/api/simulation.ts` — the response types plus `getModels()` and `getSimulation()`
-- [ ] A "Simulate the season" page + a colour-coded probability table
-- [ ] A model picker fed by `GET /models`, on the simulation page and on `PredictPage`
-- [ ] (optional) a heatmap of the full position matrix — the project's strongest visual
-- [ ] (optional) simulating a cup bracket
+### Session 21 — [x] The simulator UI ✦ MILESTONE — DONE 27 Dec (log `sessions/session-21.md`)
+> Phase 4 is closed: the Monte Carlo backend from Session 20 is now on screen. The
+> session also changed how the project is built — the frontend moves to the assistant,
+> so the owner's learning time goes to Python, the backend and the prediction models
+> (recorded in `CLAUDE.md`).
+- [x] `src/api/simulation.ts` — the response types plus `getModels()`, `getSimulation()` and `DEFAULT_MODEL`
+- [x] A "Simulate the season" page (`/simulate`) with the predicted final table: average points and the odds of the title, a top-four finish and relegation, all three sliced out of one `position_probabilities` list
+- [x] A model picker fed by `GET /models`, on the simulation page and on `PredictPage` — both instances share the `["models"]` query key, so the list is fetched once
+- [x] A heatmap of the full position matrix, behind a toggle — colours come from a threshold table of complete class names, because Tailwind cannot see a class assembled at runtime
+- [x] Three shared pieces extracted on their second use: `LEAGUES`, `formatPercent(value, digits)` and `ModelSelect`
+- [ ] (optional, moved on) simulating a cup bracket
+
+**Concepts covered:** dependent queries and what belongs in a `queryKey`, presentational
+components, reuse as a rule (extract on the second call site), Monte Carlo noise as a
+reason to round, colour scales in Tailwind, and reading a probability matrix.
 
 ---
 

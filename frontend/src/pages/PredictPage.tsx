@@ -1,16 +1,14 @@
-// Prediction page: pick a league, then two teams from it, and show the Poisson
-// model's 1/X/2 outcome plus the most likely scorelines.
+// Prediction page: pick a league, two teams and a prediction model, then show
+// that model's 1/X/2 outcome plus the most likely scorelines.
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { COUNTRIES } from "../data/leagues";
+import { LEAGUES } from "../data/leagues";
 import { getStandings } from "../api/standings";
 import { getPrediction } from "../api/predictions";
+import { DEFAULT_MODEL } from "../api/simulation";
+import ModelSelect from "../components/ModelSelect";
 import PredictionResult from "../components/PredictionResult";
-
-// Only league competitions have a standings table, which is what the Poisson
-// model needs — so the predictor picks teams from a league, never a cup.
-const leagues = COUNTRIES.map((country) => country.league);
 
 // Baseline uses the last completed season: full ~38-round data = stable team
 // strengths. Blending seasons is a model #2 (Dixon-Coles) feature, planned later.
@@ -20,6 +18,7 @@ function PredictPage() {
   const [leagueId, setLeagueId] = useState<number | null>(null);
   const [homeId, setHomeId] = useState<number | null>(null);
   const [awayId, setAwayId] = useState<number | null>(null);
+  const [model, setModel] = useState(DEFAULT_MODEL);
 
   // Teams for the two pickers come from the chosen league's standings table.
   // `enabled` skips the request until a league is picked, so we never call the
@@ -46,9 +45,16 @@ function PredictPage() {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["prediction", leagueId, homeId, awayId, PREDICTION_SEASON],
+    queryKey: [
+      "prediction",
+      leagueId,
+      homeId,
+      awayId,
+      PREDICTION_SEASON,
+      model,
+    ],
     queryFn: () =>
-      getPrediction(homeId!, awayId!, leagueId!, PREDICTION_SEASON),
+      getPrediction(homeId!, awayId!, leagueId!, PREDICTION_SEASON, model),
     enabled: homeId !== null && awayId !== null && homeId !== awayId,
   });
 
@@ -69,12 +75,14 @@ function PredictPage() {
           <option value="" disabled>
             Select a league
           </option>
-          {leagues.map((league) => (
+          {LEAGUES.map((league) => (
             <option key={league.id} value={league.id}>
               {league.name}
             </option>
           ))}
         </select>
+
+        <ModelSelect value={model} onChange={setModel} />
 
         {teams.length > 0 && (
           <div className="flex gap-2 items-center">

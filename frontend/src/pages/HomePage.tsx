@@ -15,6 +15,12 @@ function HomePage() {
     <>
       <div className="max-w-2xl mx-auto p-4 flex flex-col gap-2">
         <Link
+          to="/simulate"
+          className="border rounded-lg p-3 font-semibold hover:text-white"
+        >
+          🎲 Simulate season
+        </Link>
+        <Link
           to="/predict"
           className="border rounded-lg p-3 font-semibold hover:text-white"
         >

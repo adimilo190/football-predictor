@@ -677,3 +677,43 @@
   lives on the data already imported.
 * **Still open**: the whole simulator UI (Session 21), the `ORDER BY` on fixtures has no
   test coverage (SQLite cannot show the difference), README screenshots and GitHub Actions.
+
+## Session 21 (2026-12-27) — The simulator UI (Phase 4 COMPLETE) + the frontend moves to the assistant
+
+* [x] **Working agreement changed mid-session**: the assistant now writes `frontend/` on
+  its own and the owner reviews how it looks, while the step-by-step learning mode stays
+  in force for `app/`, `tests/`, migrations and the prediction models. Recorded in
+  `CLAUDE.md` — the learning time goes where the project is actually hard.
+* [x] **Reuse first, as a rule set before the first line of code.** Three pieces were
+  extracted on their *second* use, not their first: `LEAGUES` (moved out of `PredictPage`
+  into `data/leagues.ts`), `formatPercent(value, digits)` (`src/format.ts`) and
+  `ModelSelect`. `Team` and `API_BASE_URL` were imported rather than redeclared.
+* [x] **`src/api/simulation.ts`**: `ModelInfo`, `TeamSimulationOutcome`, `Simulation`,
+  `getModels()`, `getSimulation()` and `DEFAULT_MODEL` (a mirror of the backend registry's
+  default — the one piece of knowledge deliberately duplicated across the two stacks).
+* [x] **`/simulate`**: a league picker, a model picker, and the predicted final table —
+  average points plus the odds of the title, a top-four finish and relegation, each one a
+  slice of the same `position_probabilities` list. Relegation uses `slice(-3)`, never
+  fixed indices, because leagues differ in size.
+* [x] **The full 20×20 position matrix as a heatmap**, behind a toggle. Colours come from
+  a threshold table of complete Tailwind class names; cells below 1% are left blank so the
+  numbers that matter stay visible.
+* [x] **A model picker on `PredictPage` too**, which meant `getPrediction` grew a fifth
+  parameter and `model` had to join the `queryKey` — without that, switching models would
+  show the previous model's answer straight from the cache.
+* [x] **`formatPercent` takes a precision**: one decimal for the predictor's analytic
+  probabilities, zero for the simulator's, where ±1.5 percentage points of Monte Carlo
+  noise make a decimal a lie.
+* **Verification**: the three summary columns add up to 100% (one champion), 400% (four
+  top-four places) and 300% (three relegation spots) — a stronger check than any single
+  cell. `/predict` still returns 73.4 / 16.3 / 10.3 for Arsenal–Chelsea.
+* **Quality**: pytest 37/37 and Ruff clean (the backend was not touched at all);
+  prettier, oxlint and `tsc -b` clean on the frontend.
+* **Two environment lessons**: a file saved from Windows arrived with CRLF line endings
+  and made `prettier --check` fail on an otherwise identical file; and writing a file
+  through the UNC path can race Vite's watcher, which then caches an *empty* module and
+  reports "does not provide an export named default" for a file that is perfectly fine on
+  disk (`touch` fixes it).
+* **Still open**: a relegation count per league, `.gitattributes` for line endings,
+  README screenshots (there is finally something worth showing), GitHub Actions, and the
+  stale `DEFAULT_SEASON` in `constants.py`.

@@ -6,6 +6,7 @@
 // arrives as props from PredictPage, which keeps the "what to show" and the "how to
 // show it" decisions in separate files.
 
+import { formatPercent } from "../format";
 import type { Prediction } from "../api/predictions";
 
 // One labelled probability bar. The track (gray) is full width; the fill's width
@@ -22,7 +23,7 @@ function OutcomeBar({ label, probability, color }: OutcomeBarProps) {
     <div>
       <div className="flex justify-between text-sm mb-1">
         <span>{label}</span>
-        <span>{percent.toFixed(1)}%</span>
+        <span>{formatPercent(probability)}</span>
       </div>
       <div className="bg-gray-700 rounded h-3">
         <div
@@ -69,7 +70,7 @@ function PredictionResult({ prediction, homeName, awayName }: Props) {
                 {score.home_goals}:{score.away_goals}
               </span>
               <span className="text-gray-400">
-                {(score.probability * 100).toFixed(1)}%
+                {formatPercent(score.probability)}
               </span>
             </li>
           ))}

@@ -22,6 +22,10 @@ Project documents: [`instructions/project-assumptions.md`](instructions/project-
 - **Implementation is written by the repo owner.** An assistant explains the approach,
   points at the file and the place, and reviews the result — it does not type the code
   unless explicitly asked to.
+- **The frontend is the exception (from Session 21).** The assistant writes `frontend/`
+  on its own, without a step-by-step walkthrough; the owner reviews how it looks and
+  behaves and gives feedback on that. The learning focus is Python, the backend and the
+  prediction models, so the rule above applies to `app/`, `tests/` and migrations.
 - **One planned item at a time.** Finish it, state exactly what changed and why, then
   confirm before moving on. No batching a whole session's TODO into one stretch.
 - **Git is operated by the owner.** An assistant may stage nothing and push nothing:

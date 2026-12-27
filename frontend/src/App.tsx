@@ -14,6 +14,7 @@ import BracketPage from "./pages/BracketPage";
 import SearchPage from "./pages/SearchPage";
 import TeamPage from "./pages/TeamPage";
 import PredictPage from "./pages/PredictPage";
+import SimulatePage from "./pages/SimulatePage";
 import NotFoundPage from "./pages/NotFoundPage";
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
         <Route path="/teams" element={<SearchPage />} />
         <Route path="/teams/:id" element={<TeamPage />} />
         <Route path="/predict" element={<PredictPage />} />
+        <Route path="/simulate" element={<SimulatePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
