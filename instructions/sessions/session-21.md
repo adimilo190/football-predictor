@@ -184,3 +184,46 @@
    Pułapka tego projektu bez zmian: `app/config.py` wymaga `DATABASE_URL`,
    `API_FOOTBALL_KEY` i `IMPORT_TOKEN` przy samym imporcie aplikacji, więc workflow musi
    podać atrapy tych zmiennych.
+
+---
+
+## Dopisek po sesji — odświeżenie danych (27 grudnia)
+
+Subskrypcja API-Football **odnowiona** (Pro, ważna do 2027-01-27). Klucz się nie zmienił —
+subskrypcja wisi na koncie, nie na kluczu, więc ani `.env`, ani zmienne na Renderze nie
+wymagały zmiany.
+
+Odświeżenie obu baz to **21 zapytań na środowisko**: `POST /import-standings?season=2026`
+(6, po jednym na ligę) + `POST /import-fixtures?season=2026` (15: ligi, puchary krajowe,
+europejskie). Jawny `?season=` jest konieczny, bo `DEFAULT_SEASON` w `constants.py` to
+wciąż 2024.
+
+| | Przed (stan z końca września) | Po |
+|---|---|---|
+| La Liga: rozegranych kolejek | 7 | **18** |
+| La Liga: meczów do symulacji | 311 (prod) / 348 (lokalnie) | **208** w obu |
+| Lider La Liga | Barcelona, 21 pkt | Barcelona, **51 pkt** |
+
+Rozjazd między lokalną bazą a produkcją zniknął — oba środowiska mają ten sam stan.
+
+### Decyzja: siły drużyn zostają z poprzedniego sezonu
+
+Przy 18 rozegranych kolejkach argument z Sesji 20 („drużyna bez gola dostanie
+`attack = 0`") już nie obowiązuje, więc sprawdziliśmy, co dałaby zmiana. Ta sama liga,
+to samo ziarno, 1000 iteracji:
+
+| Siły z sezonu | Barcelona | Real Madrid | 4. miejsce |
+|---|---|---|---|
+| 2025 (domyślne) | 97.5 pkt, 95.1% na tytuł | 86.1 pkt, 4.9% | Villarreal |
+| 2026 (bieżący) | 104.3 pkt, 98.4% | 93.0 pkt, 1.6% | Sevilla |
+
+**Zostaje 2025**, czyli obecne zachowanie — decyzja właściciela, żadna zmiana w kodzie.
+Temat wraca przy modelu numer dwa: Dixon-Coles miesza oba sezony z wagą zależną od
+liczby rozegranych kolejek, zamiast wybierać jeden z nich.
+
+### Nowy dług
+
+**Dane znów zamarzną 27 stycznia 2027**, tym razem w środku sezonu — a to dla symulatora
+gorsze niż zamrożenie po sezonie. Automatyczne odświeżanie (GitHub Actions z
+harmonogramem, uderzające w dwa endpointy importu z sekretem `X-Import-Token`) załatwia
+to razem z długiem „CI", który wisi od Sesji 20.
