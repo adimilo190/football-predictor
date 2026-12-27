@@ -9,14 +9,14 @@
 //   BrowserRouter       - makes routing (useParams, <Link>, <Routes>) available
 //   QueryClientProvider - holds the TanStack Query cache shared by every useQuery
 //
-// index.css is imported here (not in a component) so Tailwind and the theme are
-// loaded once for the whole app.
+// globalStyles.css is imported here (not in a component) so Tailwind and the theme
+// are loaded once for the whole app.
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import "./index.css";
+import "./globalStyles.css";
 import App from "./App.tsx";
 
 // Created once, outside the component tree: a new QueryClient on every render

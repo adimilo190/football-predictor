@@ -8,14 +8,14 @@
 // useParams (e.g. "/leagues/39" -> id = "39").
 
 import { Route, Routes, Link } from "react-router-dom";
-import HomePage from "./pages/HomePage";
-import LeaguePage from "./pages/LeaguePage";
-import BracketPage from "./pages/BracketPage";
-import SearchPage from "./pages/SearchPage";
-import TeamPage from "./pages/TeamPage";
-import PredictPage from "./pages/PredictPage";
-import SimulatePage from "./pages/SimulatePage";
-import NotFoundPage from "./pages/NotFoundPage";
+import HomePage from "./pages/home/HomePage";
+import LeagueTablePage from "./pages/league-table/LeagueTablePage";
+import CupBracketPage from "./pages/cup-bracket/CupBracketPage";
+import TeamSearchPage from "./pages/team-search/TeamSearchPage";
+import TeamMatchesPage from "./pages/team-matches/TeamMatchesPage";
+import MatchPredictionPage from "./pages/match-prediction/MatchPredictionPage";
+import SeasonSimulationPage from "./pages/season-simulation/SeasonSimulationPage";
+import NotFoundPage from "./pages/not-found/NotFoundPage";
 function App() {
   return (
     <>
@@ -29,12 +29,12 @@ function App() {
       </header>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/leagues/:id" element={<LeaguePage />} />
-        <Route path="/bracket/:id" element={<BracketPage />} />
-        <Route path="/teams" element={<SearchPage />} />
-        <Route path="/teams/:id" element={<TeamPage />} />
-        <Route path="/predict" element={<PredictPage />} />
-        <Route path="/simulate" element={<SimulatePage />} />
+        <Route path="/leagues/:id" element={<LeagueTablePage />} />
+        <Route path="/bracket/:id" element={<CupBracketPage />} />
+        <Route path="/teams" element={<TeamSearchPage />} />
+        <Route path="/teams/:id" element={<TeamMatchesPage />} />
+        <Route path="/predict" element={<MatchPredictionPage />} />
+        <Route path="/simulate" element={<SeasonSimulationPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>

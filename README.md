@@ -51,9 +51,10 @@ distribution describes.
    probability of every scoreline; summing its lower triangle, diagonal and upper
    triangle yields P(home win), P(draw) and P(away win).
 
-The maths lives in [`app/prediction/poisson.py`](app/prediction/poisson.py) with no
-database or framework dependencies, which is what makes it testable against
-hand-computed values in [`tests/test_poisson.py`](tests/test_poisson.py).
+The maths lives in
+[`backend/app/prediction/poisson_math.py`](backend/app/prediction/poisson_math.py) with no
+database or framework dependencies, which is what makes it testable against hand-computed
+values in [`backend/tests/test_poisson_math.py`](backend/tests/test_poisson_math.py).
 
 **Known limitations (v1).** Strength is measured relative to a single league, so the
 model cannot compare teams across leagues. It reads a single season's table, so it has no
@@ -61,9 +62,9 @@ sense of recent form, and the home advantage is a constant rather than something
 from the data. Predictions for the current season use the last completed one, because
 five rounds of data produce noisy strengths.
 
-**Planned.** A Dixon-Coles style model with time-weighted blending of several seasons and
-a low-score correction, then a machine-learning model trained on historical data, with
-the three compared head to head on log-loss and accuracy.
+**Planned.** An Elo rating model, then a Dixon-Coles style model with time-weighted blending
+of several seasons and a low-score correction, then a head-to-head comparison of all models
+on log-loss and accuracy. A machine-learning model trained on historical data comes last.
 
 ## Architecture
 
@@ -80,6 +81,23 @@ static React bundle   FastAPI (Python)      PostgreSQL
 Three separate services, because they are three different kinds of thing: the frontend is
 a set of static files, the backend is a long-running process, and the database is state
 that must not be lost. All three run in or near Frankfurt to keep round trips short.
+
+## Repository layout
+
+```
+backend/                     FastAPI application
+  app/football_api_import/   API-Football -> our database
+  app/frontend_endpoints/    our database -> the frontend
+  app/prediction/            prediction models and the season simulator
+  app/database/              the connection and the table definitions
+  migrations/                database schema history (Alembic)
+  tests/                     pytest
+frontend/                    React application
+  src/pages/                 one folder per screen
+  src/shared/                pieces used by more than one screen
+  src/backend-requests/      every call to the backend
+docs/                        goals, roadmap, file map, session logs
+```
 
 ## Tech stack
 
@@ -134,11 +152,12 @@ cd football-predictor
 
 ```bash
 python3 -m venv venv
-venv/bin/pip install -r requirements.txt
+cd backend
+../venv/bin/pip install -r requirements.txt
 cp .env.example .env          # then fill in the values
 createdb football_db
-venv/bin/alembic upgrade head
-venv/bin/uvicorn app.main:app --reload
+../venv/bin/alembic upgrade head
+../venv/bin/uvicorn app.main:app --reload
 ```
 
 `.env` needs a `DATABASE_URL`, an `API_FOOTBALL_KEY` (free tier is enough to try it out),
@@ -166,9 +185,12 @@ npm run dev
 **Tests and checks**
 
 ```bash
-venv/bin/pytest               # 19 tests: API endpoints + the Poisson maths
-venv/bin/ruff check app/
-cd frontend && npm run lint && npx tsc -b
+# in backend/
+../venv/bin/pytest            # API endpoints, the Poisson maths, the season simulator
+../venv/bin/ruff check .
+
+# in frontend/
+npm run lint && npx tsc -b
 ```
 
 ## Project status
@@ -177,10 +199,9 @@ Phases 1–3 are complete and deployed: tables and brackets, team search and mat
 and the Poisson predictor. Next up are a Monte Carlo season simulator and the machine
 learning model, followed by a comparison of all three prediction models.
 
-The plan lives in [`instructions/ROADMAP.md`](instructions/ROADMAP.md), the architecture
-in [`instructions/project-structure.md`](instructions/project-structure.md), and a
-condensed history of every working session in
-[`instructions/progres.md`](instructions/progres.md).
+The plan lives in [`docs/roadmap.md`](docs/roadmap.md), a map of every file in
+[`docs/file-map.md`](docs/file-map.md), and a condensed history of every working session
+in [`docs/progress.md`](docs/progress.md).
 
-This is a learning project built while picking up the stack, so the `instructions/`
-folder documents the reasoning behind each decision rather than only the outcome.
+This is a learning project built while picking up the stack, so the `docs/` folder
+documents the reasoning behind each decision rather than only the outcome.
