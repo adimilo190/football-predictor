@@ -12,9 +12,10 @@ from app.constants import (
     ELO_K_NEW_TEAM,
     ELO_LATE_ROUNDS,
     ELO_LATE_ROUNDS_ONLY_IDS,
+    ELO_LEAGUE_START_RATINGS,
     ELO_MAX_SAVED_SEASONS,
     ELO_NEW_TEAM_MATCHES,
-    ELO_START_RATING,
+    ELO_OTHER_START_RATING,
     EUROPEAN_COMPETITION_IDS,
     FINISHED_STATUSES,
     TARGET_LEAGUE_IDS,
@@ -46,6 +47,8 @@ class EloRatings:
     def __init__(self, db: Session, season: int):
         self.ratings = {}
         self.matches_played = {}
+        # Domestic league of each team; teams from outside our leagues are missing.
+        self.team_leagues = {}
         # (expected score, own goals, opponent's goals), one entry per side of a match.
         self.matches_history = []
 
@@ -68,13 +71,23 @@ class EloRatings:
             .all()
         )
 
+        # A separate loop, because some teams play a cup match before a league one.
+        for fixture in fixtures:
+            if fixture.league_id not in DOMESTIC_LEAGUE_IDS:
+                continue
+            # A play-off can include a second-division team.
+            if not counts_for_elo(fixture.league_id, fixture.round):
+                continue
+            self.team_leagues[fixture.home_team_id] = fixture.league_id
+            self.team_leagues[fixture.away_team_id] = fixture.league_id
+
         for fixture in fixtures:
             if not counts_for_elo(fixture.league_id, fixture.round):
                 continue
 
             # Ratings from before the match - the prediction must not know the result.
-            home_team_rating = self.ratings.get(fixture.home_team_id, ELO_START_RATING)
-            away_team_rating = self.ratings.get(fixture.away_team_id, ELO_START_RATING)
+            home_team_rating = self.get_rating(fixture.home_team_id)
+            away_team_rating = self.get_rating(fixture.away_team_id)
             home_team_matches_played = self.matches_played.get(fixture.home_team_id, 0)
             away_team_matches_played = self.matches_played.get(fixture.away_team_id, 0)
 
@@ -116,9 +129,14 @@ class EloRatings:
                 (away_e, fixture.away_goals, fixture.home_goals)
             )
 
+    def start_rating(self, team_id: int) -> int:
+        """The rating a team starts from, set by its league."""
+        league_id = self.team_leagues.get(team_id)
+        return ELO_LEAGUE_START_RATINGS.get(league_id, ELO_OTHER_START_RATING)
+
     def get_rating(self, team_id: int) -> float:
         """A team's rating; the starting one when it has no counted match."""
-        return self.ratings.get(team_id, ELO_START_RATING)
+        return self.ratings.get(team_id, self.start_rating(team_id))
 
     def get_matches_played(self, team_id: int) -> int:
         """How many matches the rating was built from."""

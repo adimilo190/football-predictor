@@ -5,7 +5,12 @@ import pytest
 
 from app.database import tables
 from app.config import settings
-from app.constants import ELO_MAX_SAVED_SEASONS, TARGET_LEAGUE_IDS
+from app.constants import (
+    ELO_LEAGUE_START_RATINGS,
+    ELO_MAX_SAVED_SEASONS,
+    ELO_OTHER_START_RATING,
+    TARGET_LEAGUE_IDS,
+)
 from app.football_api_import import import_endpoints
 from app.prediction import elo_ratings
 from app.prediction.elo_ratings import (
@@ -34,12 +39,13 @@ def add_match(
     day=1,
     round_name="Regular Season - 1",
     status="FT",
+    league_id=39,
 ):
-    """One match of league 39, played in August of the given season."""
+    """One match, by default of league 39, played in August of the given season."""
     db_session.add(
         tables.Fixture(
             id=fixture_id,
-            league_id=39,
+            league_id=league_id,
             season=season,
             round=round_name,
             date=datetime(season, 8, day, 18, 0),
@@ -70,8 +76,9 @@ def test_one_match_moves_both_ratings(db_session):
 
     elo = EloRatings(db_session, 2024)
 
-    assert elo.get_rating(1) == pytest.approx(977.4, abs=0.1)
-    assert elo.get_rating(2) == pytest.approx(1022.6, abs=0.1)
+    # Both start from 1080, the Premier League rating.
+    assert elo.get_rating(1) == pytest.approx(1057.4, abs=0.1)
+    assert elo.get_rating(2) == pytest.approx(1102.6, abs=0.1)
     assert elo.get_matches_played(1) == 1
     assert elo.get_matches_played(2) == 1
     # Both sides of the match, each with its own goals first.
@@ -85,8 +92,39 @@ def test_team_without_matches_gets_the_starting_rating(db_session):
     """An unknown team is not an error."""
     elo = EloRatings(db_session, 2024)
 
-    assert elo.get_rating(1) == 1000
+    assert elo.get_rating(1) == ELO_OTHER_START_RATING
     assert elo.get_matches_played(1) == 0
+
+
+def test_team_starting_with_a_cup_match_gets_its_league_rating(db_session):
+    """Team 1 plays in Europe first, its league match comes a week later."""
+    add_league_and_teams(db_session)
+    db_session.add(tables.League(id=2, name="Champions League", country="World"))
+    db_session.add(tables.Team(id=3, name="Team 3", country="Netherlands"))
+    add_match(
+        db_session, 1, 1, 3, 1, 0, day=1, round_name="League Stage - 1", league_id=2
+    )
+    add_match(db_session, 2, 1, 2, 1, 0, day=8)
+    db_session.commit()
+
+    elo = EloRatings(db_session, 2024)
+
+    # Expected score of the cup match: 1080 at home against 920.
+    assert elo.matches_history[0] == (pytest.approx(0.7649, abs=1e-3), 1, 0)
+
+
+def test_play_off_does_not_give_a_league_rating(db_session):
+    """Team 3, from the second division, only met a league team in a play-off."""
+    add_league_and_teams(db_session)
+    db_session.add(tables.Team(id=3, name="Team 3", country="England"))
+    add_match(db_session, 1, 1, 2, 1, 0)
+    add_match(db_session, 2, 1, 3, 1, 0, day=8, round_name="Relegation Round")
+    db_session.commit()
+
+    elo = EloRatings(db_session, 2024)
+
+    assert elo.start_rating(1) == ELO_LEAGUE_START_RATINGS[39]
+    assert elo.start_rating(3) == ELO_OTHER_START_RATING
 
 
 def test_matches_are_replayed_in_date_order(db_session):

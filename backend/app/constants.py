@@ -70,9 +70,20 @@ FINISHED_STATUSES: set[str] = {"FT", "AET", "PEN"}
 POISSON_HOME_ADVANTAGE: float = 1.3
 
 # Elo ratings: one number per team, corrected after every match.
-# The rating every team starts from. The value itself is a convention: only the
-# difference between two ratings enters the formula, so 1500 would predict the same.
-ELO_START_RATING: int = 1000
+# Starting rating by league. League matches barely change a league's average, so the
+# gap between leagues has to be there from the start. Fitted to European cup matches
+# from seasons 2022-2024, checked on 2025-2026. Only the differences matter: adding
+# 500 to every value would predict the same.
+ELO_LEAGUE_START_RATINGS: dict[int, int] = {
+    39: 1080,  # Premier League
+    140: 1030,  # La Liga
+    135: 1030,  # Serie A
+    78: 1030,  # Bundesliga
+    61: 1000,  # Ligue 1
+    94: 930,  # Primeira Liga
+}
+# Teams from outside these leagues, e.g. Ajax.
+ELO_OTHER_START_RATING: int = 920
 
 # K decides how far one match can move a rating. A team's first ELO_NEW_TEAM_MATCHES
 # matches use the bigger K, because its starting rating is only a guess and should be
