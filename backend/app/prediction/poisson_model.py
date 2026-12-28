@@ -39,18 +39,18 @@ class PoissonModel(PredictionModel):
         super().__init__(db, league_id, season)
         self.strength = LeagueStrength(db, league_id, season)
 
-    def _lambdas(self, home_id: int, away_id: int) -> tuple[float, float]:
+    def expected_goals(self, home_id: int, away_id: int) -> tuple[float, float]:
         """Expected goals for both sides - the only input this model needs."""
         return self.strength.lambdas(home_id, away_id)
 
-    def _matrix(self, home_id: int, away_id: int) -> np.ndarray:
+    def score_matrix(self, home_id: int, away_id: int) -> np.ndarray:
         """Probability of every scoreline up to MAX_GOALS, as a matrix."""
-        lam_home, lam_away = self._lambdas(home_id, away_id)
+        lam_home, lam_away = self.expected_goals(home_id, away_id)
         return poisson_math.score_matrix(lam_home, lam_away, self.MAX_GOALS)
 
     def probabilities(self, home_id: int, away_id: int) -> tuple[float, float, float]:
         home_win, draw, away_win = poisson_math.match_outcome_probabilities(
-            self._matrix(home_id, away_id)
+            self.score_matrix(home_id, away_id)
         )
         # float() strips numpy's float64: the contract promises plain Python
         # numbers, so nobody downstream has to clean up after this model.
@@ -59,12 +59,12 @@ class PoissonModel(PredictionModel):
     def top_scorelines(
         self, home_id: int, away_id: int, n: int = 5
     ) -> list[tuple[int, int, float]]:
-        return poisson_math.top_scorelines(self._matrix(home_id, away_id), n)
+        return poisson_math.top_scorelines(self.score_matrix(home_id, away_id), n)
 
     def sample(
         self, home_id: int, away_id: int, rng: np.random.Generator
     ) -> tuple[int, int]:
-        lam_home, lam_away = self._lambdas(home_id, away_id)
+        lam_home, lam_away = self.expected_goals(home_id, away_id)
         # int() strips numpy's int64, for the same reason float() is used above.
         return (int(rng.poisson(lam_home)), int(rng.poisson(lam_away)))
 
@@ -81,7 +81,7 @@ class PoissonModel(PredictionModel):
         home_lambdas = []
         away_lambdas = []
         for home_id, away_id in pairs:
-            lam_home, lam_away = self._lambdas(home_id, away_id)
+            lam_home, lam_away = self.expected_goals(home_id, away_id)
             home_lambdas.append(lam_home)
             away_lambdas.append(lam_away)
 

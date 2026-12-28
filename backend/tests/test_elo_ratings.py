@@ -210,4 +210,4 @@ def test_only_a_few_seasons_are_kept_in_memory(db_session):
     for season in range(3000, 3000 + ELO_MAX_SAVED_SEASONS + 5):
         get_elo_ratings(db_session, season)
 
-    assert len(elo_ratings._saved_ratings) == ELO_MAX_SAVED_SEASONS
+    assert len(elo_ratings.saved_ratings) == ELO_MAX_SAVED_SEASONS

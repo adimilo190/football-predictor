@@ -143,15 +143,15 @@ class EloRatings:
         return self.matches_played.get(team_id, 0)
 
 
-# Ratings already computed, by season.
-_saved_ratings = {}
+# Ratings already computed, by season. Other files go through the two functions below.
+saved_ratings = {}
 
 
 def get_elo_ratings(db: Session, season: int) -> EloRatings:
     """Ratings for a season, computed only on the first call after an import."""
     # If an import clears the ratings while these are being computed, they land in
     # the old dictionary and are not reused.
-    saved = _saved_ratings
+    saved = saved_ratings
     ratings = saved.get(season)
 
     if ratings is None:
@@ -165,5 +165,5 @@ def get_elo_ratings(db: Session, season: int) -> EloRatings:
 
 def clear_elo_ratings() -> None:
     """Forget the saved ratings. Called after an import of matches."""
-    global _saved_ratings
-    _saved_ratings = {}
+    global saved_ratings
+    saved_ratings = {}
