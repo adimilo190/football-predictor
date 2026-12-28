@@ -4,6 +4,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { getStandings } from "../../backend-requests/competitions";
+import EloRankBadge from "../../shared/EloRankBadge";
 
 type LeagueTableProps = {
   leagueId: string;
@@ -28,6 +29,7 @@ function LeagueTable({ leagueId, season }: LeagueTableProps) {
         <tr className="bg-gray-800">
           <th className="border border-gray-700 px-3 py-1">#</th>
           <th className="border border-gray-700 px-3 py-1 text-left">Team</th>
+          <th className="border border-gray-700 px-3 py-1">Rank</th>
           <th className="border border-gray-700 px-3 py-1">P</th>
           <th className="border border-gray-700 px-3 py-1">W</th>
           <th className="border border-gray-700 px-3 py-1">D</th>
@@ -48,6 +50,9 @@ function LeagueTable({ leagueId, season }: LeagueTableProps) {
                 )}
                 {s.team.name}
               </div>
+            </td>
+            <td className="border border-gray-700 px-3 py-1">
+              <EloRankBadge elo={s.elo} />
             </td>
             <td className="border border-gray-700 px-3 py-1">{s.played}</td>
             <td className="border border-gray-700 px-3 py-1">{s.wins}</td>

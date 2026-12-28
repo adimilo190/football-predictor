@@ -10,6 +10,16 @@ export type Team = {
   logo_url: string | null;
 };
 
+// A team's Elo rank, e.g. "Gold 3". Unranked teams come without the numbers.
+export type TeamElo = {
+  rank: string;
+  rating: number | null;
+  matches_played: number | null;
+};
+
+// A team found by the search.
+export type TeamSearchResult = Team & { elo: TeamElo };
+
 export type Standing = {
   rank: number;
   team: Team;
@@ -21,6 +31,8 @@ export type Standing = {
   goals_for: number;
   goals_against: number;
   form: string | null;
+  // Separate from `rank` above, which is the place in the table.
+  elo: TeamElo;
 };
 
 export type Fixture = {

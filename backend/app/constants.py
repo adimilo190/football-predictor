@@ -129,9 +129,9 @@ ELO_MAX_SAVED_SEASONS: int = 10
 # Anything below the last value is Bronze 1.
 ELO_RANKS: list[tuple[int, str]] = [
     (1300, "Elite"),
-    (1260, "Diamond 3"),
-    (1220, "Diamond 2"),
-    (1180, "Diamond 1"),
+    (1260, "Platinum 3"),
+    (1220, "Platinum 2"),
+    (1180, "Platinum 1"),
     (1140, "Gold 3"),
     (1100, "Gold 2"),
     (1060, "Gold 1"),

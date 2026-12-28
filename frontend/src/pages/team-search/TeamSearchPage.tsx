@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useDelayedValue } from "./useDelayedValue";
 import { searchTeams } from "../../backend-requests/teams";
+import EloRankBadge from "../../shared/EloRankBadge";
 import { Link } from "react-router-dom";
 
 function TeamSearchPage() {
@@ -42,15 +43,21 @@ function TeamSearchPage() {
     results = <p className="mt-2">Unknown team</p>;
   } else {
     results = (
-      <ul className="mt-2">
+      <ul className="mt-3 mx-auto max-w-sm space-y-2 text-left">
         {teams?.map((team) => (
-          <li key={team.id}>
+          <li key={team.id} className="flex items-center gap-3">
+            <EloRankBadge elo={team.elo} />
             <Link
               to={`/teams/${team.id}`}
               className="hover:underline hover:text-white"
             >
               {team.name}
             </Link>
+            {team.elo.rating !== null && (
+              <span className="text-sm text-gray-400">
+                {team.elo.rating} · {team.elo.matches_played} matches
+              </span>
+            )}
           </li>
         ))}
       </ul>

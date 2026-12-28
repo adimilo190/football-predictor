@@ -3,7 +3,7 @@
 // search. Answered by backend/app/frontend_endpoints/teams.py.
 
 import { API_BASE_URL } from "./backendUrl";
-import type { Fixture, Team } from "./responseTypes";
+import type { Fixture, TeamSearchResult } from "./responseTypes";
 
 export async function getPastMatches(teamId: string): Promise<Fixture[]> {
   const res = await fetch(`${API_BASE_URL}/teams/${teamId}/past-matches`);
@@ -17,7 +17,9 @@ export async function getFutureMatches(teamId: string): Promise<Fixture[]> {
   return res.json();
 }
 
-export async function searchTeams(searchTerm: string): Promise<Team[]> {
+export async function searchTeams(
+  searchTerm: string,
+): Promise<TeamSearchResult[]> {
   // encodeURIComponent escapes whatever the user typed: spaces, "&", "?" and
   // accents would otherwise break the query string or be read as extra params.
   const res = await fetch(

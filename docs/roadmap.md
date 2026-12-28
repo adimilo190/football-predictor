@@ -331,7 +331,7 @@ reason to round, colour scales in Tailwind, and reading a probability matrix.
   1.035 on 509 European matches): it underrates the Premier League and overrates the Primeira Liga
 - [ ] **Elo and ranks in the UI** (Session 24) — the team search shows each team's rating
   and the number of matches it was built from; both hidden below 30 matches or with no rating
-  - Ranks: Unranked (no rating or fewer than 30 matches), Bronze 1-3, Silver 1-3, Gold 1-3, Diamond 1-3, Elite (1300+);
+  - Ranks: Unranked (no rating or fewer than 30 matches), Bronze 1-3, Silver 1-3, Gold 1-3, Platinum 1-3, Elite (1300+);
     3 is the highest step, so Gold 3 is better than Gold 1
   - Shown as graphics in the team search and in the league tables; the design comes later
   - A league table of season S uses the ratings built from seasons <= S, not today's
