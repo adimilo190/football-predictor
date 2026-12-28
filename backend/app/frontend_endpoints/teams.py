@@ -16,6 +16,8 @@ from app import response_schemas
 from app.database import tables
 from app.database.connection import get_db
 from app.constants import FINISHED_STATUSES
+from app.frontend_endpoints.team_elo import latest_season, team_elo
+from app.prediction.elo_ratings import get_elo_ratings
 
 router = APIRouter(tags=["teams"])
 
@@ -93,7 +95,7 @@ def get_team_future_matches(team_id: int, next: int = 5, db: Session = Depends(g
 
 
 # GET /teams?search=... returns teams whose name contains the search phrase.
-@router.get("/teams", response_model=list[response_schemas.TeamResponse])
+@router.get("/teams", response_model=list[response_schemas.TeamSearchResponse])
 def search_teams(search: str, db: Session = Depends(get_db)):
     """Return teams whose name contains the search phrase (case-insensitive)."""
     teams = (
@@ -103,4 +105,17 @@ def search_teams(search: str, db: Session = Depends(get_db)):
         .limit(20)
         .all()
     )
-    return teams
+
+    elo_ratings = get_elo_ratings(db, latest_season(db))
+    results = []
+    for team in teams:
+        results.append(
+            response_schemas.TeamSearchResponse(
+                id=team.id,
+                name=team.name,
+                country=team.country,
+                logo_url=team.logo_url,
+                elo=team_elo(elo_ratings, team.id),
+            )
+        )
+    return results

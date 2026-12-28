@@ -43,6 +43,21 @@ class TeamResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class TeamEloResponse(BaseModel):
+    """A team's Elo rank and the numbers behind it."""
+
+    rank: str
+    # Both missing for an unranked team: a rating from a few matches is a guess.
+    rating: int | None = None
+    matches_played: int | None = None
+
+
+class TeamSearchResponse(TeamResponse):
+    """A team found by the search: the usual team fields plus its Elo."""
+
+    elo: TeamEloResponse
+
+
 class StandingResponse(BaseModel):
     """One row of a league table, ready for the frontend to render.
 
@@ -63,6 +78,8 @@ class StandingResponse(BaseModel):
     points: int
     # Recent form (e.g. "WWDLW") can be missing, so allow None.
     form: str | None = None
+    # Kept in its own object, because "rank" above is the place in the table.
+    elo: TeamEloResponse
 
     model_config = ConfigDict(from_attributes=True)
 

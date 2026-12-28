@@ -11,6 +11,8 @@ from app.database import tables
 from app.constants import DEFAULT_SEASON
 from app.constants import KNOCKOUT_ROUNDS
 from app.database.connection import get_db
+from app.frontend_endpoints.team_elo import team_elo
+from app.prediction.elo_ratings import get_elo_ratings
 
 # tags=[...] groups these endpoints under one heading in the Swagger UI (/docs).
 router = APIRouter(tags=["competitions"])
@@ -75,7 +77,30 @@ def get_league_standings(
         .order_by(tables.Standing.rank)
         .all()
     )
-    return standings
+    # The season comes from the URL: no table means no ratings to compute.
+    if not standings:
+        return []
+
+    # Ratings as they were after that season, not today's.
+    elo_ratings = get_elo_ratings(db, season)
+    rows = []
+    for standing in standings:
+        rows.append(
+            response_schemas.StandingResponse(
+                rank=standing.rank,
+                team=standing.team,
+                played=standing.played,
+                wins=standing.wins,
+                draws=standing.draws,
+                losses=standing.losses,
+                goals_for=standing.goals_for,
+                goals_against=standing.goals_against,
+                points=standing.points,
+                form=standing.form,
+                elo=team_elo(elo_ratings, standing.team_id),
+            )
+        )
+    return rows
 
 
 @router.get("/leagues/{league_id}/seasons", response_model=list[int])

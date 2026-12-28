@@ -3,7 +3,7 @@
 # in-process HTTP requests to the app, `db_session` seeds data into the isolated
 # in-memory test database. Each test starts from an EMPTY DB (see reset_database),
 # so every test that reads data must first arrange the data it expects.
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 
@@ -422,6 +422,106 @@ def test_search_teams(client, db_session):
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 0
+
+
+# --- Elo in the team search and the league tables --------------------------
+
+
+def add_elo_league(db_session):
+    """League 39 with two teams, shared by the Elo tests below."""
+    db_session.add(tables.League(id=39, name="Premier League", country="England"))
+    db_session.add(tables.Team(id=1, name="Strong FC", country="England"))
+    db_session.add(tables.Team(id=2, name="Weak FC", country="England"))
+
+
+def add_elo_matches(db_session, season, count):
+    """Strong FC beats Weak FC at home on consecutive days."""
+    for number in range(count):
+        db_session.add(
+            tables.Fixture(
+                id=season * 100 + number,
+                league_id=39,
+                season=season,
+                round="Regular Season - 1",
+                date=datetime(season, 8, 1) + timedelta(days=number),
+                home_team_id=1,
+                away_team_id=2,
+                status="FT",
+                home_goals=1,
+                away_goals=0,
+            )
+        )
+
+
+def add_elo_standing(db_session, season):
+    """Strong FC at the top of the table; only the team and season matter here."""
+    db_session.add(
+        tables.Standing(
+            league_id=39,
+            team_id=1,
+            season=season,
+            rank=1,
+            points=90,
+            played=30,
+            wins=30,
+            draws=0,
+            losses=0,
+            goals_for=30,
+            goals_against=0,
+        )
+    )
+
+
+def test_search_teams_returns_elo(client, db_session):
+    """After 30 matches a team has a rank, a rating and the number of matches."""
+    add_elo_league(db_session)
+    add_elo_matches(db_session, 2024, 30)
+    db_session.commit()
+
+    data = client.get("/teams?search=FC").json()
+
+    strong, weak = data[0]["elo"], data[1]["elo"]
+    assert strong["matches_played"] == 30
+    assert weak["matches_played"] == 30
+    # Both started from 1080.
+    assert strong["rating"] > 1080 > weak["rating"]
+    assert strong["rank"] != "Unranked"
+
+
+def test_search_teams_hides_the_rating_of_an_unranked_team(client, db_session):
+    """29 matches are not enough, so the numbers stay hidden."""
+    add_elo_league(db_session)
+    add_elo_matches(db_session, 2024, 29)
+    db_session.commit()
+
+    data = client.get("/teams?search=Strong").json()
+
+    assert data[0]["elo"] == {
+        "rank": "Unranked",
+        "rating": None,
+        "matches_played": None,
+    }
+
+
+def test_standings_use_the_ratings_of_their_own_season(client, db_session):
+    """The 2023 table must not know the 2024 matches; the search takes the newest."""
+    add_elo_league(db_session)
+    add_elo_matches(db_session, 2023, 30)
+    add_elo_matches(db_session, 2024, 5)
+    add_elo_standing(db_session, 2023)
+    add_elo_standing(db_session, 2024)
+    db_session.commit()
+
+    row_2023 = client.get("/leagues/39/standings?season=2023").json()[0]
+    row_2024 = client.get("/leagues/39/standings?season=2024").json()[0]
+    found = client.get("/teams?search=Strong").json()[0]
+
+    assert row_2023["elo"]["matches_played"] == 30
+    assert row_2024["elo"]["matches_played"] == 35
+    assert row_2023["elo"]["rating"] < row_2024["elo"]["rating"]
+    assert found["elo"] == row_2024["elo"]
+    # The place in the table is still a separate number.
+    assert row_2024["rank"] == 1
 
 
 def test_team_not_found(client):
