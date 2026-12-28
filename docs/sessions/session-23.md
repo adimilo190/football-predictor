@@ -82,6 +82,24 @@ Log-loss w podziale na sezony:
   Przewaga boiska i mnożnik remisu w Elo były dobierane częściowo na tych samych meczach,
   co mu trochę pomaga.
 
+### Elo między ligami
+
+509 meczów pucharowych od 2022 roku między drużynami z różnych lig z naszych tabel.
+
+| Mecze | Log-loss Elo | Te same szanse dla każdego meczu |
+|---|---|---|
+| w jednej lidze (2024–2026) | 0.982 | 1.074 |
+| między ligami (2022–2026) | 1.021 | 1.035 |
+
+- **Między ligami Elo jest niewiele lepsze od zgadywania**: przewaga 0.014 mieści się
+  w granicy przypadku (przedział 95% od -0.017 do 0.045).
+- **Premier League jest oceniana za nisko, Portugalia za wysoko.** Punkty zdobyte minus
+  oczekiwane, na mecz: Anglia +0.12, Hiszpania 0.00, Włochy +0.01, Niemcy -0.03,
+  Francja -0.06, Portugalia -0.13. Poza przypadkiem są tylko Anglia i Portugalia.
+- **Powód:** każdy startuje z 1000, a mecze ligowe prawie nie zmieniają średniej ligi.
+  Przesuwają ją dopiero puchary, a tych jest mało.
+- Gospodarze w pucharach zdobywają 0.605 punktu na mecz, Elo oczekuje 0.558.
+
 ## Długi techniczne
 
 - **Plan Pro kończy się 27 stycznia 2027** — potem dane zamarzną w środku sezonu.
@@ -98,17 +116,23 @@ Log-loss w podziale na sezony:
 
 ## TODO na Sesję 24
 
-> Elo i rangi w interfejsie, potem Dixon-Coles. Kolejność z `roadmap.md`, Blok 6.
+> Poprawka na siłę ligi w Elo, potem Elo i rangi w interfejsie, na końcu Dixon-Coles. Kolejność z `roadmap.md`, Blok 6.
 
-1. **Progi rang.** Ustalone jest tylko Elite od 1300 i to, że 3 to najwyższy stopień.
+1. **Siła ligi w Elo.** Inny rating startowy dla każdej ligi zamiast 1000 dla wszystkich.
+   Wartości dobrać na starszych meczach pucharowych, a sprawdzić na nowszych. Musi się
+   poprawić wynik między ligami, a wynik wewnątrz lig nie może się pogorszyć. Do
+   rozstrzygnięcia: rating startowy drużyn spoza naszych sześciu lig i to, czy puchary
+   potrzebują większej przewagi boiska. **Przed rangami**, bo zmieni ratingi, a od nich
+   zależą progi.
+2. **Progi rang.** Ustalone jest tylko Elite od 1300 i to, że 3 to najwyższy stopień.
    Trzeba rozpisać Bronze, Silver, Gold i Diamond 1–3, patrząc na to, jak rozkładają się
    ratingi 262 drużyn.
-2. **Funkcja `rating → ranga`** w osobnym pliku w `backend/app/prediction/` + testy progów.
+3. **Funkcja `rating → ranga`** w osobnym pliku w `backend/app/prediction/` + testy progów.
    Unranked, gdy drużyna ma mniej niż 30 meczów.
-3. **Rating, liczba meczów i ranga w odpowiedziach API**: `GET /teams?search=` i
+4. **Rating, liczba meczów i ranga w odpowiedziach API**: `GET /teams?search=` i
    `GET /leagues/{id}/standings`. Ratingi brać z `get_elo_ratings()`, nie liczyć od nowa.
    Tabela sezonu S używa ratingów z sezonów ≤ S. Poniżej 30 meczów rating i liczba meczów
    są ukryte.
-4. **Wygląd rang** w wyszukiwarce i tabelach (frontend, robi asystent).
-5. Jeśli starczy czasu: **teoria Dixona-Colesa**. Razem z nim wraca ważenie nowszych meczów,
+5. **Wygląd rang** w wyszukiwarce i tabelach (frontend, robi asystent).
+6. Jeśli starczy czasu: **teoria Dixona-Colesa**. Razem z nim wraca ważenie nowszych meczów,
    a zaraz po nim kursy bukmacherskie (`1 / szansa`).

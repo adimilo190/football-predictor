@@ -326,6 +326,9 @@ reason to round, colour scales in Tailwind, and reading a probability matrix.
 
 - [x] **Match history** — league fixtures for 2022–2025, imported locally and on production (21,558 matches in each, compared one by one)
 - [x] **Elo ratings** (Session 23, log `sessions/session-23.md`) — one number per team, updated after every match. European cups link the leagues, so it is also the first cross-league model. On 2159 league matches it beats Poisson: log-loss 0.979 against 0.996
+- [ ] **League strength in Elo** (Session 24, before the ranks, because it changes the ratings) — a different
+  starting rating for each league. Between leagues Elo is barely better than guessing (log-loss 1.021 against
+  1.035 on 509 European matches): it underrates the Premier League and overrates the Primeira Liga
 - [ ] **Elo and ranks in the UI** (Session 24) — the team search shows each team's rating
   and the number of matches it was built from; both hidden below 30 matches or with no rating
   - Ranks: Unranked (no rating or fewer than 30 matches), Bronze 1-3, Silver 1-3, Gold 1-3, Diamond 1-3, Elite (1300+);
