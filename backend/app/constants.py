@@ -123,3 +123,21 @@ ELO_SIMILAR_MATCHES: int = 1000
 
 # How many seasons of computed ratings are kept in memory.
 ELO_MAX_SAVED_SEASONS: int = 10
+
+# The lowest rating of each rank, best rank first. Steps of 40 points put most teams
+# of our leagues in the middle ranks and few at the top (checked in December 2026).
+# Anything below the last value is Bronze 1.
+ELO_RANKS: list[tuple[int, str]] = [
+    (1300, "Elite"),
+    (1260, "Diamond 3"),
+    (1220, "Diamond 2"),
+    (1180, "Diamond 1"),
+    (1140, "Gold 3"),
+    (1100, "Gold 2"),
+    (1060, "Gold 1"),
+    (1020, "Silver 3"),
+    (980, "Silver 2"),
+    (940, "Silver 1"),
+    (900, "Bronze 3"),
+    (860, "Bronze 2"),
+]
