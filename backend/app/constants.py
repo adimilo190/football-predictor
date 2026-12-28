@@ -67,4 +67,45 @@ FINISHED_STATUSES: set[str] = {"FT", "AET", "PEN"}
 # at home, but standings don't split home/away goals, so we apply a flat boost to
 # the home team's expected goals. ~1.3 is a common empirical value. This is a
 # beta simplification; the "improved" model will derive it from fixtures later.
-HOME_ADVANTAGE: float = 1.3
+POISSON_HOME_ADVANTAGE: float = 1.3
+
+# Elo ratings: one number per team, corrected after every match.
+# The rating every team starts from. The value itself is a convention: only the
+# difference between two ratings enters the formula, so 1500 would predict the same.
+ELO_START_RATING: int = 1000
+
+# K decides how far one match can move a rating. A team's first ELO_NEW_TEAM_MATCHES
+# matches use the bigger K, because its starting rating is only a guess and should be
+# corrected quickly (chess federations treat new players the same way). K = 20
+# predicted our league matches from seasons 2023-2026 well; 15-30 was nearly as good.
+ELO_K_NEW_TEAM: int = 40
+ELO_K: int = 20
+ELO_NEW_TEAM_MATCHES: int = 30
+
+# Rating points added to the home side before a match is predicted - an addition, not
+# a multiplier like POISSON_HOME_ADVANTAGE. Measured on our league matches from seasons
+# 2022-2025: home teams took 0.563 of the result on average (win 1, draw 0.5).
+ELO_HOME_ADVANTAGE: int = 45
+
+# How common draws are. Our own simple formula, fitted to seasons 2023-2024.
+ELO_DRAW_FACTOR: float = 1.2
+
+# Competitions that count for Elo only from the quarter-finals: earlier rounds are
+# full of small clubs. 848 = Conference League.
+ELO_LATE_ROUNDS_ONLY_IDS: set[int] = {*DOMESTIC_CUP_IDS, 848}
+ELO_LATE_ROUNDS: tuple[str, ...] = ("Quarter-finals", "Semi-finals", "Final")
+
+# Champions League and Europa League rounds that count for Elo, as beginnings of the
+# round name. Qualifying rounds are left out.
+ELO_EUROPEAN_ROUND_PREFIXES: tuple[str, ...] = (
+    "Group",
+    "League Stage",
+    "Knockout Round Play-offs",
+    "Round of",
+    "Quarter-finals",
+    "Semi-finals",
+    "Final",
+)
+
+# How many similar past matches the Elo model draws a score from.
+ELO_SIMILAR_MATCHES: int = 1000

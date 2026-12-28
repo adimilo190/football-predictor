@@ -17,9 +17,10 @@ from sqlalchemy.orm import Session
 
 from app.prediction.model_interface import PredictionModel
 from app.prediction.poisson_model import PoissonModel
+from app.prediction.elo_model import EloModel
 
 # Name used in URLs and API responses -> the class implementing it.
-MODELS: dict[str, type[PredictionModel]] = {"poisson": PoissonModel}
+MODELS: dict[str, type[PredictionModel]] = {"poisson": PoissonModel, "elo": EloModel}
 
 # The model used when a request does not name one, so existing clients (and the
 # current frontend, which knows nothing about models yet) keep working.
@@ -65,6 +66,7 @@ def list_models() -> list[dict[str, str | bool]]:
                 "label": model_class.label,
                 "description": model_class.description,
                 "supports_cross_league": model_class.supports_cross_league,
+                "uses_current_season": model_class.uses_current_season,
             }
         )
     return described

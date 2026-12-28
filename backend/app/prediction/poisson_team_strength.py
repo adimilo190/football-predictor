@@ -1,4 +1,4 @@
-# app/prediction/team_strength.py
+# app/prediction/poisson_team_strength.py
 # Turns stored data into the two numbers the maths in poisson_math.py needs: how many
 # goals we expect each side to score (lambda). The only file in this package that
 # touches the database - its source of truth is the standings table (goals scored
@@ -12,7 +12,7 @@
 from sqlalchemy.orm import Session
 
 from app.database import tables
-from app.constants import HOME_ADVANTAGE
+from app.constants import POISSON_HOME_ADVANTAGE
 
 
 class LeagueStrength:
@@ -95,9 +95,9 @@ class LeagueStrength:
         # Expected goals = the league's average, scaled twice: by how good this
         # attack is and by how leaky the opponent's defence is. A strong attack
         # facing a weak defence multiplies up; two solid defences pull the number
-        # down. HOME_ADVANTAGE multiplies the home side only - standings do not
-        # split home from away goals, so a flat boost is the best this data
+        # down. POISSON_HOME_ADVANTAGE multiplies the home side only - standings do
+        # not split home from away goals, so a flat boost is the best this data
         # source allows.
-        lam_home = self.base * home_attack * away_defence * HOME_ADVANTAGE
+        lam_home = self.base * home_attack * away_defence * POISSON_HOME_ADVANTAGE
         lam_away = self.base * away_attack * home_defence
         return (lam_home, lam_away)

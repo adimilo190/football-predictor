@@ -326,7 +326,16 @@ reason to round, colour scales in Tailwind, and reading a probability matrix.
 
 - [ ] **Match history** — league fixtures for 2022–2025 (the database only has 2026). 60 requests per environment, **before the Pro plan ends on 27 Jan 2027**
 - [ ] **Elo ratings** (Session 23) — one number per team, updated after every match; within one league first. European cups link the leagues, so it could later become the first cross-league model
+- [ ] **Elo and ranks in the UI** (right after the Elo model) — the team search shows each team's rating
+  and the number of matches it was built from; both hidden below 30 matches or with no rating
+  - Ranks: Unranked (no rating or fewer than 30 matches), Bronze 1-3, Silver 1-3, Gold 1-3, Diamond 1-3, Elite (1300+);
+    3 is the highest step, so Gold 3 is better than Gold 1
+  - Shown as graphics in the team search and in the league tables; the design comes later
+  - A league table of season S uses the ratings built from seasons <= S, not today's
 - [ ] **Dixon-Coles** — all strengths fitted together, so the quality of opponents counts, with recent matches weighing more
+- [ ] **Bookmaker-style odds** (right after Dixon-Coles) — next to a model's match prediction, the decimal
+  odds that model would give for home win / draw / away win: `1 / probability`, so 50% becomes 2.00.
+  Works for every model, because each one already returns the three probabilities
 - [ ] **Model comparison** — every model replayed over past matches using only what was known before each one; log-loss, Brier score, accuracy
 
 ---

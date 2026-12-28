@@ -140,15 +140,16 @@ def simulate_league(
     for fixture in fixtures:
         pairs.append((fixture.home_team_id, fixture.away_team_id))
 
-    # Strength is measured in a different season from the table on purpose. Two
-    # rounds into a season, a team that has not scored yet gets an attack of 0
-    # and could never score in a thousand simulations, so the default source is
-    # the previous, completed season. Late in a season the current one becomes
-    # the better source - that is what strength_season is for.
-    if strength_season is None:
-        strength_season = season - 1
-
     try:
+        # Poisson measures strength in the previous, completed season: two rounds
+        # into a new one, a team that has not scored yet would never score in the
+        # simulation. Elo replays every match so far, so it takes the current one.
+        if strength_season is None:
+            if model_registry.get_model_class(model).uses_current_season:
+                strength_season = season
+            else:
+                strength_season = season - 1
+
         prediction_model = model_registry.build_model(
             model, db, league_id, strength_season
         )

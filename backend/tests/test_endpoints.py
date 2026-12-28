@@ -608,6 +608,68 @@ def test_simulate_takes_strength_from_the_previous_season(client, db_session):
     assert by_name["Strong FC"]["position_probabilities"][0] > 0.5
 
 
+def test_simulate_with_elo_uses_the_current_season(client, db_session):
+    """Only 2024 has matches, so falling back to 2023 would end in a 404."""
+    # Elo counts only the competitions we track, hence league 39.
+    db_session.add(tables.League(id=39, name="Premier League", country="England"))
+    db_session.add(tables.Team(id=10, name="Strong FC", country="England"))
+    db_session.add(tables.Team(id=20, name="Weak FC", country="England"))
+    for rank, team_id in enumerate((10, 20), start=1):
+        db_session.add(
+            tables.Standing(
+                league_id=39,
+                team_id=team_id,
+                season=2024,
+                rank=rank,
+                played=10,
+                points=10,
+                goals_for=10,
+                goals_against=10,
+            )
+        )
+    # Nine wins for Strong FC, one draw, and one match left to play.
+    scores = [(2, 0)] * 9 + [(1, 1)] + [(None, None)]
+    for day, (home_goals, away_goals) in enumerate(scores, start=1):
+        db_session.add(
+            tables.Fixture(
+                id=day,
+                league_id=39,
+                season=2024,
+                round=f"Regular Season - {day}",
+                date=datetime(2024, 8, day, 15, 0),
+                home_team_id=10,
+                away_team_id=20,
+                status="NS" if home_goals is None else "FT",
+                home_goals=home_goals,
+                away_goals=away_goals,
+            )
+        )
+    db_session.commit()
+
+    response = client.get(
+        "/leagues/39/simulate",
+        params={"season": 2024, "model": "elo", "iterations": 300, "seed": 42},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["model"] == "elo"
+    assert data["matches_simulated"] == 1
+    by_name = {team["team"]["name"]: team for team in data["teams"]}
+    assert by_name["Strong FC"]["average_points"] > by_name["Weak FC"]["average_points"]
+
+
+def test_models_lists_poisson_and_elo(client):
+    """The model picker reads this, including which season a model works on."""
+    response = client.get("/models")
+
+    assert response.status_code == 200
+    uses_current_season = {
+        model["name"]: model["uses_current_season"] for model in response.json()
+    }
+    assert uses_current_season == {"poisson": False, "elo": True}
+
+
 def test_simulate_without_a_strength_season_in_the_database_returns_404(
     client, db_session
 ):

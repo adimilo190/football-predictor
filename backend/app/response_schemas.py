@@ -118,6 +118,7 @@ class ModelInfo(BaseModel):
     label: str
     description: str
     supports_cross_league: bool
+    uses_current_season: bool
 
 
 class TeamSimulationOutcome(BaseModel):

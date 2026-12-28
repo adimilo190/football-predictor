@@ -5,17 +5,15 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { LEAGUES } from "../../shared/competitionList";
+import { CURRENT_SEASON } from "../../shared/currentSeason";
 import { getStandings } from "../../backend-requests/competitions";
 import {
   DEFAULT_MODEL,
+  getModels,
   getPrediction,
 } from "../../backend-requests/predictions";
 import PredictionModelSelect from "../../shared/PredictionModelSelect";
 import PredictionResult from "./PredictionResult";
-
-// Baseline uses the last completed season: full ~38-round data = stable team
-// strengths. Blending seasons is a model #2 (Dixon-Coles) feature, planned later.
-const PREDICTION_SEASON = 2025;
 
 function MatchPredictionPage() {
   const [leagueId, setLeagueId] = useState<number | null>(null);
@@ -23,12 +21,23 @@ function MatchPredictionPage() {
   const [awayId, setAwayId] = useState<number | null>(null);
   const [model, setModel] = useState(DEFAULT_MODEL);
 
+  // Poisson needs a completed season, Elo works on the current one. The model says
+  // which it is; the list is already cached by the picker below.
+  const { data: models } = useQuery({
+    queryKey: ["models"],
+    queryFn: getModels,
+  });
+  const usesCurrentSeason = models?.find(
+    (info) => info.name === model,
+  )?.uses_current_season;
+  const season = usesCurrentSeason ? CURRENT_SEASON : CURRENT_SEASON - 1;
+
   // Teams for the two pickers come from the chosen league's standings table.
   // `enabled` skips the request until a league is picked, so we never call the
   // API with a null id.
   const { data: standings } = useQuery({
-    queryKey: ["standings", leagueId, PREDICTION_SEASON],
-    queryFn: () => getStandings(String(leagueId), PREDICTION_SEASON),
+    queryKey: ["standings", leagueId, season],
+    queryFn: () => getStandings(String(leagueId), season),
     enabled: leagueId !== null,
   });
 
@@ -36,11 +45,12 @@ function MatchPredictionPage() {
   // it an array while data is still loading or no league is chosen yet.
   const teams = standings?.map((standing) => standing.team) ?? [];
 
-  // The two chosen teams, looked up by id — used for the result labels.
+  // The two chosen teams, looked up by id. Undefined when a pick is not in this
+  // season's league, which happens after switching to a model on another season.
   const homeTeam = teams.find((team) => team.id === homeId);
   const awayTeam = teams.find((team) => team.id === awayId);
 
-  // The prediction itself. Runs only once BOTH teams are chosen and they differ
+  // The prediction itself. Runs only once BOTH teams are found and they differ
   // (a team can't play itself). The `!` tells TypeScript these aren't null here,
   // which `enabled` guarantees at runtime.
   const {
@@ -53,12 +63,12 @@ function MatchPredictionPage() {
       leagueId,
       homeId,
       awayId,
-      PREDICTION_SEASON,
+      season,
       model,
     ],
     queryFn: () =>
-      getPrediction(homeId!, awayId!, leagueId!, PREDICTION_SEASON, model),
-    enabled: homeId !== null && awayId !== null && homeId !== awayId,
+      getPrediction(homeId!, awayId!, leagueId!, season, model),
+    enabled: !!homeTeam && !!awayTeam && homeId !== awayId,
   });
 
   return (
@@ -90,7 +100,7 @@ function MatchPredictionPage() {
         {teams.length > 0 && (
           <div className="flex gap-2 items-center">
             <select
-              value={homeId ?? ""}
+              value={homeTeam?.id ?? ""}
               onChange={(e) => setHomeId(Number(e.target.value))}
               className="border rounded px-2 py-1"
             >
@@ -105,7 +115,7 @@ function MatchPredictionPage() {
             </select>
             <span>vs</span>
             <select
-              value={awayId ?? ""}
+              value={awayTeam?.id ?? ""}
               onChange={(e) => setAwayId(Number(e.target.value))}
               className="border rounded px-2 py-1"
             >

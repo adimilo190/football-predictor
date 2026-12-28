@@ -57,6 +57,8 @@ export type ModelInfo = {
   label: string;
   description: string;
   supports_cross_league: boolean;
+  // False = the model learns from the last completed season instead.
+  uses_current_season: boolean;
 };
 
 // One team's simulated season: where it is likely to finish.

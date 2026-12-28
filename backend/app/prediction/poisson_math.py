@@ -10,7 +10,7 @@
 # The chain through this file:
 #   lambda -> P(k goals) -> vector of P(0..max) per team -> matrix of all
 #   scorelines -> 1/X/2 read off the matrix's triangles.
-# Where the lambdas come from is team_strength.py's job.
+# Where the lambdas come from is poisson_team_strength.py's job.
 
 import math
 import numpy as np

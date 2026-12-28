@@ -1,10 +1,10 @@
 # app/prediction/poisson_model.py
 # Model #1 of the three planned: the baseline Poisson predictor, wrapped in the
 # PredictionModel contract from model_interface.py. It owns no maths of its own - the
-# formulas live in poisson_math.py and the per-team numbers come from team_strength.py.
-# This file only connects the two and makes them behave the way every model in
-# the project is expected to behave, so the simulator and the endpoints never
-# have to know which model they are holding.
+# formulas live in poisson_math.py and the per-team numbers come from
+# poisson_team_strength.py. This file only connects the two and makes them behave
+# the way every model in the project is expected to behave, so the simulator and the
+# endpoints never have to know which model they are holding.
 #
 # Scope: one league, one season. A team's strength is measured against its own
 # league's average, which is why supports_cross_league stays False - the number
@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.prediction import poisson_math
 from app.prediction.model_interface import PredictionModel
-from app.prediction.team_strength import LeagueStrength
+from app.prediction.poisson_team_strength import LeagueStrength
 
 
 class PoissonModel(PredictionModel):

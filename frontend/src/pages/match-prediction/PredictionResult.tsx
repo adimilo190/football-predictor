@@ -58,24 +58,27 @@ function PredictionResult({ prediction, homeName, awayName }: Props) {
         color="bg-sky-500"
       />
 
-      <div className="mt-2">
-        <h3 className="font-semibold mb-1">Most likely scores</h3>
-        <ul className="flex flex-col gap-1">
-          {prediction.top_scores.map((score) => (
-            <li
-              key={`${score.home_goals}-${score.away_goals}`}
-              className="flex justify-between"
-            >
-              <span>
-                {score.home_goals}:{score.away_goals}
-              </span>
-              <span className="text-gray-400">
-                {formatPercent(score.probability)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {/* Some models (Elo) know nothing about exact scores. */}
+      {prediction.top_scores.length > 0 && (
+        <div className="mt-2">
+          <h3 className="font-semibold mb-1">Most likely scores</h3>
+          <ul className="flex flex-col gap-1">
+            {prediction.top_scores.map((score) => (
+              <li
+                key={`${score.home_goals}-${score.away_goals}`}
+                className="flex justify-between"
+              >
+                <span>
+                  {score.home_goals}:{score.away_goals}
+                </span>
+                <span className="text-gray-400">
+                  {formatPercent(score.probability)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

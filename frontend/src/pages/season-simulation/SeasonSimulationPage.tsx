@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { LEAGUES } from "../../shared/competitionList";
+import { CURRENT_SEASON } from "../../shared/currentSeason";
 import {
   DEFAULT_MODEL,
   getSimulation,
@@ -14,12 +15,8 @@ import PredictionModelSelect from "../../shared/PredictionModelSelect";
 import PredictedTable from "./PredictedTable";
 import PositionHeatmap from "./PositionHeatmap";
 
-// The ongoing season, and the only one with unplayed fixtures - there is nothing
-// left to simulate in a finished one. Team strengths are deliberately not asked
-// for: the backend falls back to the previous season, because two rounds into
-// this one a team that has not scored yet would get an attack of zero and could
-// never score in a thousand simulations.
-const SIMULATION_SEASON = 2026;
+// Only the current season has unplayed fixtures to simulate. Which season the team
+// strengths come from is the backend's decision, because it depends on the model.
 
 function SeasonSimulationPage() {
   const [leagueId, setLeagueId] = useState<number | null>(null);
@@ -30,8 +27,8 @@ function SeasonSimulationPage() {
   // models would look like the same query to TanStack Query, which would serve
   // the previous model's result from cache and never call the backend.
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["simulation", leagueId, SIMULATION_SEASON, model],
-    queryFn: () => getSimulation(leagueId!, SIMULATION_SEASON, model),
+    queryKey: ["simulation", leagueId, CURRENT_SEASON, model],
+    queryFn: () => getSimulation(leagueId!, CURRENT_SEASON, model),
     enabled: leagueId !== null,
   });
 

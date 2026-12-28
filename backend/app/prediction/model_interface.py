@@ -37,6 +37,8 @@ class PredictionModel(ABC):
     # which makes a cross-league comparison meaningless unless a model calibrates
     # the leagues against each other first. A model that can do it sets True.
     supports_cross_league: bool = False
+    # Which season the simulator hands over: the current one, or the previous one.
+    uses_current_season: bool = False
 
     def __init__(self, db: Session, league_id: int, season: int):
         # A model is built for one league and one season: those three values
