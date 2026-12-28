@@ -741,3 +741,28 @@
 * **Still open**: league fixtures exist only for 2026, so history has to be imported before
   the Pro plan ends on 27 Jan 2027; Render needs Root Directory = `backend` and
   `PYTHON_VERSION=3.10.12` after the push.
+
+## Session 23 (2026-12-28) — The Elo model
+
+* [x] **Match history 2022–2025** imported locally and on production: 21,558 matches in
+  each, identical when compared one by one.
+* [x] **The Elo model**: `elo_math.py` (the formulas), `elo_ratings.py` (replays every
+  counted match in date order), `elo_model.py` (behind the model contract). Teams start at
+  1000, K is 40 for the first 30 matches and 20 after. A draw is `1.2 * E * (1 - E)`, and
+  goals are drawn from the 1000 past matches closest in expected score.
+* [x] **A model says which season it works on** (`uses_current_season`): the simulator and
+  the match page give Elo the current season and Poisson the last completed one.
+* [x] **Cross-league predictions**: with Elo each team has its own league picker, and
+  `/predict` accepts teams from two leagues when the model supports it.
+* [x] **Fast enough for the free server**: only the needed columns are loaded and finished
+  ratings stay in memory until the next import. On production a prediction went from
+  2.4–3.1 s to 0.1–0.2 s, a simulation from 5.1–5.5 s to 1.7–2.1 s.
+* [x] **Renamed**: `team_strength.py` → `poisson_team_strength.py`, `HOME_ADVANTAGE` →
+  `POISSON_HOME_ADVANTAGE`.
+* **Measured, Elo vs Poisson** (2159 league matches of 2025 and 2026, a throwaway script):
+  log-loss 0.979 vs 0.996, accuracy 52.9% vs 51.6%. The gap of 0.017 has a 95% interval of
+  0.006–0.027. Matches of promoted teams were left out, as Poisson has no data for them.
+* **Quality**: pytest 60/60 (was 37), Ruff, oxlint and `tsc -b` clean; every league checked
+  through the API, the changed pages in the browser.
+* **Still open**: ranks need their rating thresholds (Session 24); the Pro plan ends on
+  27 Jan 2027, after which the data freezes mid-season.

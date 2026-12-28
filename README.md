@@ -36,7 +36,11 @@ the app never depends on a third-party API at request time.
 
 ## How the prediction works
 
-The predictor is a **Poisson model**, the same starting point bookmakers use. Goals are
+There are two models to choose from, and both also drive the season simulator.
+
+### Poisson
+
+The first one is a **Poisson model**, the same starting point bookmakers use. Goals are
 rare, independent events spread over 90 minutes, which is exactly what the Poisson
 distribution describes.
 
@@ -62,7 +66,33 @@ sense of recent form, and the home advantage is a constant rather than something
 from the data. Predictions for the current season use the last completed one, because
 five rounds of data produce noisy strengths.
 
-**Planned.** An Elo rating model, then a Dixon-Coles style model with time-weighted blending
+### Elo
+
+Every team has a rating, updated after each match by how much the result differed from
+what the ratings expected. It is built from every league match since 2022, plus European
+matches and the late rounds of domestic cups.
+
+1. **Expected score** — from the rating difference, plus 45 points for the home side.
+2. **1/X/2** — the draw is most likely between equal teams; the rest is split by the
+   expected score.
+3. **Goals** (for the simulator) — drawn from the 1000 past matches closest in expected
+   score that ended with the same outcome.
+
+European cups link the leagues, so this model can compare teams across them.
+
+### Which one is better
+
+On 2159 league matches of 2025/26 and 2026/27, each predicted without knowing its result
+(lower log-loss is better):
+
+| Model | Log-loss | Correct 1/X/2 |
+|---|---|---|
+| Elo | **0.979** | **52.9%** |
+| Poisson | 0.996 | 51.6% |
+
+Matches of promoted teams are left out, because Poisson has no data for them.
+
+**Planned.** A Dixon-Coles style model with time-weighted blending
 of several seasons and a low-score correction, then a head-to-head comparison of all models
 on log-loss and accuracy. A machine-learning model trained on historical data comes last.
 
@@ -134,7 +164,7 @@ A few decisions worth calling out:
 | `GET` | `/teams?search=` | Team search by name |
 | `GET` | `/teams/{id}/past-matches?last=` | Latest finished matches |
 | `GET` | `/teams/{id}/future-matches?next=` | Upcoming fixtures |
-| `GET` | `/predict?home_id=&away_id=&league_id=&season=` | Poisson prediction |
+| `GET` | `/predict?home_id=&away_id=&league_id=&season=` | Match prediction (`&model=poisson` or `elo`) |
 | `POST` | `/import-leagues`, `/import-standings`, `/import-fixtures` | ETL from API-Football (requires `X-Import-Token`) |
 
 Interactive documentation is at [`/docs`](https://football-predictor-ac40.onrender.com/docs).
@@ -186,7 +216,7 @@ npm run dev
 
 ```bash
 # in backend/
-../venv/bin/pytest            # API endpoints, the Poisson maths, the season simulator
+../venv/bin/pytest            # API endpoints, both models, the season simulator
 ../venv/bin/ruff check .
 
 # in frontend/
@@ -195,9 +225,9 @@ npm run lint && npx tsc -b
 
 ## Project status
 
-Phases 1–3 are complete and deployed: tables and brackets, team search and match views,
-and the Poisson predictor. Next up are a Monte Carlo season simulator and the machine
-learning model, followed by a comparison of all three prediction models.
+Phases 1–4 are complete and deployed: tables and brackets, team search and match views,
+the match predictor and the Monte Carlo season simulator, with two models to choose from.
+Next up are a Dixon-Coles model, a tool comparing the models, and machine learning.
 
 The plan lives in [`docs/roadmap.md`](docs/roadmap.md), a map of every file in
 [`docs/file-map.md`](docs/file-map.md), and a condensed history of every working session

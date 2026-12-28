@@ -63,7 +63,7 @@ Project documents: [`docs/project-goals.md`](docs/project-goals.md) (what is bei
 ## Code conventions
 
 - **File names say what is inside.** A folder is named after the thing it holds, a file
-  after its content (`team_strength.py`, `CupBracket.tsx`), never after a role only its
+  after its content (`poisson_team_strength.py`, `CupBracket.tsx`), never after a role only its
   author understands (`base.py`, `utils.py`).
 - **Backend**: FastAPI + SQLAlchemy + PostgreSQL. Endpoints are split by the direction of
   the data: `backend/app/football_api_import/` (API-Football → our database) and

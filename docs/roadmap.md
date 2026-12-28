@@ -20,7 +20,7 @@
 | 7 Sep   | **Phase 3 complete**: the predictor (Poisson model)         | [x]    |
 | 28–30 Sep | **Public deployment**: live demo + professional README     | [x]    |
 | Oct     | **Phase 4 complete**: match and league simulator            | [x]    |
-| next    | **More statistical models** + a tool comparing them on past matches | [ ] |
+| next    | **More statistical models** (Elo done) + a tool comparing them on past matches | [~] |
 | later   | **Phase 5 complete**: ML model + comparison against the statistical ones | [ ]    |
 | Oct     | CI (GitHub Actions) + final polish                          | [ ]    |
 
@@ -324,9 +324,9 @@ reason to round, colour scales in Tailwind, and reading a probability matrix.
 > low-score correction on its own adds nothing measurable. Order set by the owner:
 > Elo → Dixon-Coles → model comparison, and only then machine learning.
 
-- [ ] **Match history** — league fixtures for 2022–2025 (the database only has 2026). 60 requests per environment, **before the Pro plan ends on 27 Jan 2027**
-- [ ] **Elo ratings** (Session 23) — one number per team, updated after every match; within one league first. European cups link the leagues, so it could later become the first cross-league model
-- [ ] **Elo and ranks in the UI** (right after the Elo model) — the team search shows each team's rating
+- [x] **Match history** — league fixtures for 2022–2025, imported locally and on production (21,558 matches in each, compared one by one)
+- [x] **Elo ratings** (Session 23, log `sessions/session-23.md`) — one number per team, updated after every match. European cups link the leagues, so it is also the first cross-league model. On 2159 league matches it beats Poisson: log-loss 0.979 against 0.996
+- [ ] **Elo and ranks in the UI** (Session 24) — the team search shows each team's rating
   and the number of matches it was built from; both hidden below 30 matches or with no rating
   - Ranks: Unranked (no rating or fewer than 30 matches), Bronze 1-3, Silver 1-3, Gold 1-3, Diamond 1-3, Elite (1300+);
     3 is the highest step, so Gold 3 is better than Gold 1
@@ -336,7 +336,7 @@ reason to round, colour scales in Tailwind, and reading a probability matrix.
 - [ ] **Bookmaker-style odds** (right after Dixon-Coles) — next to a model's match prediction, the decimal
   odds that model would give for home win / draw / away win: `1 / probability`, so 50% becomes 2.00.
   Works for every model, because each one already returns the three probabilities
-- [ ] **Model comparison** — every model replayed over past matches using only what was known before each one; log-loss, Brier score, accuracy
+- [ ] **Model comparison** — every model replayed over past matches using only what was known before each one; log-loss, Brier score, accuracy. The first Elo vs Poisson numbers come from a throwaway script (`sessions/session-23.md`); this item makes it a permanent tool
 
 ---
 
