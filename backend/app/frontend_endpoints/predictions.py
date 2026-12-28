@@ -29,28 +29,30 @@ def predict_match(
     db: Session = Depends(get_db),
 ):
     """1/X/2 probabilities and the most likely scorelines for a single match."""
-    # Both teams need a standings row in this league/season, or the strength
-    # calculation has no data. Guard with a clear 404 before computing.
+    try:
+        model_class = model_registry.get_model_class(model)
+    except model_registry.UnknownModelError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    # Both teams need a standings row in this season. Unless the model can compare
+    # leagues, it has to be in league_id - otherwise there is no strength to use.
     for team_id in (home_id, away_id):
-        standing = (
-            db.query(tables.Standing)
-            .filter(
-                tables.Standing.team_id == team_id,
-                tables.Standing.league_id == league_id,
-                tables.Standing.season == season,
-            )
-            .first()
+        standings = db.query(tables.Standing).filter(
+            tables.Standing.team_id == team_id,
+            tables.Standing.season == season,
         )
-        if standing is None:
+        where = f"season {season}"
+        if not model_class.supports_cross_league:
+            standings = standings.filter(tables.Standing.league_id == league_id)
+            where = f"league {league_id}, season {season}"
+
+        if standings.first() is None:
             raise HTTPException(
-                status_code=404,
-                detail=f"Team {team_id} not in league {league_id}, season {season}.",
+                status_code=404, detail=f"Team {team_id} not in {where}."
             )
 
     try:
         prediction_model = model_registry.build_model(model, db, league_id, season)
-    except model_registry.UnknownModelError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     home_win, draw, away_win = prediction_model.probabilities(home_id, away_id)

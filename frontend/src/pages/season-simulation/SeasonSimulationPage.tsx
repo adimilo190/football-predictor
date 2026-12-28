@@ -5,12 +5,12 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { LEAGUES } from "../../shared/competitionList";
 import { CURRENT_SEASON } from "../../shared/currentSeason";
 import {
   DEFAULT_MODEL,
   getSimulation,
 } from "../../backend-requests/predictions";
+import LeagueSelect from "../../shared/LeagueSelect";
 import PredictionModelSelect from "../../shared/PredictionModelSelect";
 import PredictedTable from "./PredictedTable";
 import PositionHeatmap from "./PositionHeatmap";
@@ -39,20 +39,7 @@ function SeasonSimulationPage() {
     <div className="p-4">
       <h2>Simulate the season</h2>
       <div className="max-w-2xl mx-auto flex flex-col gap-2">
-        <select
-          value={leagueId ?? ""}
-          onChange={(e) => setLeagueId(Number(e.target.value))}
-          className="border rounded px-2 py-1"
-        >
-          <option value="" disabled>
-            Select a league
-          </option>
-          {LEAGUES.map((league) => (
-            <option key={league.id} value={league.id}>
-              {league.name}
-            </option>
-          ))}
-        </select>
+        <LeagueSelect value={leagueId} onChange={setLeagueId} />
         <PredictionModelSelect value={model} onChange={setModel} />
       </div>
 

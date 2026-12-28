@@ -502,6 +502,57 @@ def test_predict_unknown_team_returns_404(client, db_session):
     assert response.status_code == 404
 
 
+def test_predict_between_leagues_only_with_a_model_that_supports_it(client, db_session):
+    """Elo compares teams of two leagues, Poisson refuses."""
+    for league_id, team_id in ((39, 10), (140, 20)):
+        db_session.add(tables.League(id=league_id, name="League", country="World"))
+        db_session.add(tables.Team(id=team_id, name="Team", country="World"))
+        db_session.add(
+            tables.Standing(
+                league_id=league_id,
+                team_id=team_id,
+                season=2024,
+                played=3,
+                goals_for=4,
+                goals_against=4,
+            )
+        )
+    # One match per outcome, played in the Champions League (id 2).
+    db_session.add(tables.League(id=2, name="Champions League", country="World"))
+    for day, (home_goals, away_goals) in enumerate([(3, 0), (1, 1), (0, 1)], start=1):
+        db_session.add(
+            tables.Fixture(
+                id=day,
+                league_id=2,
+                season=2024,
+                round=f"League Stage - {day}",
+                date=datetime(2024, 9, day, 20, 0),
+                home_team_id=10,
+                away_team_id=20,
+                status="FT",
+                home_goals=home_goals,
+                away_goals=away_goals,
+            )
+        )
+    db_session.commit()
+    params = {"home_id": 10, "away_id": 20, "league_id": 39, "season": 2024}
+
+    response = client.get("/predict", params={**params, "model": "elo"})
+    assert response.status_code == 200
+    data = response.json()
+    total = data["home_win"] + data["draw"] + data["away_win"]
+    assert total == pytest.approx(1.0)
+    assert data["top_scores"] == []
+
+    response = client.get("/predict", params={**params, "model": "poisson"})
+    assert response.status_code == 404
+
+    # A team without a table this season is still an error.
+    params["away_id"] = 99999
+    response = client.get("/predict", params={**params, "model": "elo"})
+    assert response.status_code == 404
+
+
 # --- GET /leagues/{id}/simulate -------------------------------------------
 # Three helpers, because every simulation test needs the same league, and the
 # interesting part of each test is what it leaves OUT: a missing strength
