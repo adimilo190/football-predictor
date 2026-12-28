@@ -1,5 +1,5 @@
 # app/frontend_endpoints/team_elo.py
-# The Elo part of a team, shared by the team search and the league tables.
+# The Elo part of a team, shared by the team page, the team search and the league tables.
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -8,7 +8,7 @@ from app.constants import DEFAULT_SEASON
 from app.database import tables
 from app.prediction.elo_ranks import elo_rank
 from app.prediction.elo_ratings import EloRatings
-from app.response_schemas import TeamEloResponse
+from app.response_schemas import TeamEloResponse, TeamWithEloResponse
 
 
 def latest_season(db: Session) -> int:
@@ -30,4 +30,15 @@ def team_elo(elo_ratings: EloRatings, team_id: int) -> TeamEloResponse:
 
     return TeamEloResponse(
         rank=rank, rating=round(rating), matches_played=matches_played
+    )
+
+
+def team_with_elo(elo_ratings: EloRatings, team: tables.Team) -> TeamWithEloResponse:
+    """A team's own fields together with its Elo."""
+    return TeamWithEloResponse(
+        id=team.id,
+        name=team.name,
+        country=team.country,
+        logo_url=team.logo_url,
+        elo=team_elo(elo_ratings, team.id),
     )

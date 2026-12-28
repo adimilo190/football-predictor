@@ -17,8 +17,8 @@ export type TeamElo = {
   matches_played: number | null;
 };
 
-// A team found by the search.
-export type TeamSearchResult = Team & { elo: TeamElo };
+// A team as the search and the team page get it.
+export type TeamWithElo = Team & { elo: TeamElo };
 
 export type Standing = {
   rank: number;

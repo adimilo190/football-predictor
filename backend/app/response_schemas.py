@@ -52,8 +52,8 @@ class TeamEloResponse(BaseModel):
     matches_played: int | None = None
 
 
-class TeamSearchResponse(TeamResponse):
-    """A team found by the search: the usual team fields plus its Elo."""
+class TeamWithEloResponse(TeamResponse):
+    """The usual team fields plus the team's Elo."""
 
     elo: TeamEloResponse
 

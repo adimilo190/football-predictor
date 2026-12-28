@@ -503,6 +503,20 @@ def test_search_teams_hides_the_rating_of_an_unranked_team(client, db_session):
     }
 
 
+def test_get_team_returns_the_same_elo_as_the_search(client, db_session):
+    """The team page and the search must not show two different ratings."""
+    add_elo_league(db_session)
+    add_elo_matches(db_session, 2024, 30)
+    db_session.commit()
+
+    response = client.get("/teams/1")
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Strong FC"
+    assert response.json()["elo"]["matches_played"] == 30
+    assert response.json() == client.get("/teams?search=Strong").json()[0]
+
+
 def test_standings_use_the_ratings_of_their_own_season(client, db_session):
     """The 2023 table must not know the 2024 matches; the search takes the newest."""
     add_elo_league(db_session)
@@ -525,7 +539,9 @@ def test_standings_use_the_ratings_of_their_own_season(client, db_session):
 
 
 def test_team_not_found(client):
-    """Both team-match endpoints return 404 for a non-existent team."""
+    """Every endpoint about one team returns 404 for a non-existent team."""
+    response = client.get("/teams/999999")
+    assert response.status_code == 404
     response = client.get("/teams/999999/past-matches")
     assert response.status_code == 404
     # future-matches: same guard, second function

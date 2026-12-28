@@ -5,8 +5,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
-import { getPastMatches, getFutureMatches } from "../../backend-requests/teams";
-import type { Fixture, Team } from "../../backend-requests/responseTypes";
+import {
+  getFutureMatches,
+  getPastMatches,
+  getTeam,
+} from "../../backend-requests/teams";
+import type { Fixture } from "../../backend-requests/responseTypes";
+import EloRankBadge from "../../shared/EloRankBadge";
 import MatchCard from "../../shared/MatchCard";
 import type { Matchup } from "../../shared/MatchCard";
 
@@ -26,10 +31,20 @@ function fixtureToMatchup(fx: Fixture): Matchup {
 function TeamMatchesPage() {
   const { id } = useParams();
 
-  // Two independent queries, each with its own loading/error flags (hence the
+  // Three independent queries, each with its own loading/error flags (hence the
   // renames). They run in parallel - neither waits for the other. `enabled` keeps
-  // them from firing before the URL param is known, and both hooks sit above the
+  // them from firing before the URL param is known, and the hooks sit above the
   // guards below, because hooks must run in the same order on every render.
+  const {
+    data: team,
+    isLoading: isTeamLoading,
+    isError: isTeamError,
+  } = useQuery({
+    queryKey: ["team", id],
+    queryFn: () => getTeam(id!),
+    enabled: !!id,
+  });
+
   const {
     data: pastMatches,
     isLoading: isPastMatchesLoading,
@@ -51,36 +66,32 @@ function TeamMatchesPage() {
   });
 
   if (!id) return <p>Invalid team</p>;
-  if (isPastMatchesLoading || isFutureMatchesLoading) return <p>Loading...</p>;
-  if (isPastMatchesError || isFutureMatchesError)
-    return <p>Failed to load matches</p>;
-
-  // There is no /teams/{id} endpoint yet, so the team's own name and crest are
-  // taken from one of its matches: whichever side of the fixture carries our id.
-  // Future matches are checked second on purpose, so their (fresher) data wins.
-  let team: Team | undefined;
-  if (pastMatches && pastMatches.length > 0) {
-    if (pastMatches[0].home_team.id === Number(id)) {
-      team = pastMatches[0].home_team;
-    } else {
-      team = pastMatches[0].away_team;
-    }
-  }
-  if (futureMatches && futureMatches.length > 0) {
-    if (futureMatches[0].home_team.id === Number(id)) {
-      team = futureMatches[0].home_team;
-    } else {
-      team = futureMatches[0].away_team;
-    }
-  }
+  if (isTeamLoading || isPastMatchesLoading || isFutureMatchesLoading)
+    return <p>Loading...</p>;
+  if (isTeamError || isPastMatchesError || isFutureMatchesError)
+    return <p>Failed to load the team</p>;
+  if (!team) return null;
 
   return (
     <>
-      <div className="flex items-center justify-center gap-2 text-white text-4xl font-bold mb-4">
-        {team?.logo_url && (
+      <div className="flex items-center justify-center gap-2 text-white text-4xl font-bold mb-3">
+        {team.logo_url && (
           <img src={team.logo_url} alt="" className="w-23 h-23" />
         )}
-        {team?.name}
+        {team.name}
+      </div>
+      <div className="flex items-center justify-center gap-4 mb-8">
+        <EloRankBadge elo={team.elo} size="w-[120px] h-[50px]" />
+        <div className="text-left">
+          <div className="text-lg font-semibold text-white">
+            {team.elo.rank}
+          </div>
+          {team.elo.rating !== null && (
+            <div className="text-sm text-gray-400">
+              Elo {team.elo.rating} · {team.elo.matches_played} matches
+            </div>
+          )}
+        </div>
       </div>
       <div className="flex gap-8">
         <div className="flex-1">

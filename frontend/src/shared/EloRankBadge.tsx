@@ -157,7 +157,13 @@ function UnrankedEmblem() {
   );
 }
 
-function EloRankBadge({ elo }: { elo: TeamElo }) {
+type EloRankBadgeProps = {
+  elo: TeamElo;
+  // Tailwind size classes; the default fits a table row.
+  size?: string;
+};
+
+function EloRankBadge({ elo, size = "w-[72px] h-[30px]" }: EloRankBadgeProps) {
   let description = elo.rank;
   if (elo.rating !== null) {
     description = `${elo.rank}, rating ${elo.rating}, ${elo.matches_played} matches`;
@@ -166,7 +172,7 @@ function EloRankBadge({ elo }: { elo: TeamElo }) {
   return (
     <svg
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      className="w-[72px] h-[30px] shrink-0"
+      className={`${size} shrink-0`}
       role="img"
       aria-label={description}
     >
