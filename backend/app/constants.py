@@ -109,3 +109,6 @@ ELO_EUROPEAN_ROUND_PREFIXES: tuple[str, ...] = (
 
 # How many similar past matches the Elo model draws a score from.
 ELO_SIMILAR_MATCHES: int = 1000
+
+# How many seasons of computed ratings are kept in memory.
+ELO_MAX_SAVED_SEASONS: int = 10

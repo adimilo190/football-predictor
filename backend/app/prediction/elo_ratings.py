@@ -1,6 +1,6 @@
 # app/prediction/elo_ratings.py
 # Builds every team's Elo rating by replaying the stored matches in date order.
-# Nothing is saved, so newly imported matches count the next time it runs.
+# Finished ratings stay in memory until the next import, never in the database.
 
 from sqlalchemy.orm import Session
 
@@ -12,6 +12,7 @@ from app.constants import (
     ELO_K_NEW_TEAM,
     ELO_LATE_ROUNDS,
     ELO_LATE_ROUNDS_ONLY_IDS,
+    ELO_MAX_SAVED_SEASONS,
     ELO_NEW_TEAM_MATCHES,
     ELO_START_RATING,
     EUROPEAN_COMPETITION_IDS,
@@ -48,8 +49,16 @@ class EloRatings:
         # (expected score, own goals, opponent's goals), one entry per side of a match.
         self.matches_history = []
 
+        # Only the needed columns: loading whole Fixture objects is much slower.
         fixtures = (
-            db.query(tables.Fixture)
+            db.query(
+                tables.Fixture.league_id,
+                tables.Fixture.round,
+                tables.Fixture.home_team_id,
+                tables.Fixture.away_team_id,
+                tables.Fixture.home_goals,
+                tables.Fixture.away_goals,
+            )
             .filter(
                 tables.Fixture.league_id.in_(TARGET_LEAGUE_IDS),
                 tables.Fixture.season <= season,
@@ -114,3 +123,29 @@ class EloRatings:
     def get_matches_played(self, team_id: int) -> int:
         """How many matches the rating was built from."""
         return self.matches_played.get(team_id, 0)
+
+
+# Ratings already computed, by season.
+_saved_ratings = {}
+
+
+def get_elo_ratings(db: Session, season: int) -> EloRatings:
+    """Ratings for a season, computed only on the first call after an import."""
+    # If an import clears the ratings while these are being computed, they land in
+    # the old dictionary and are not reused.
+    saved = _saved_ratings
+    ratings = saved.get(season)
+
+    if ratings is None:
+        ratings = EloRatings(db, season)
+        # The season comes from the URL, so keep only a few in memory.
+        if len(saved) < ELO_MAX_SAVED_SEASONS:
+            saved[season] = ratings
+
+    return ratings
+
+
+def clear_elo_ratings() -> None:
+    """Forget the saved ratings. Called after an import of matches."""
+    global _saved_ratings
+    _saved_ratings = {}

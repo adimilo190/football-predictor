@@ -24,6 +24,7 @@ from app.football_api_import.save_to_database import (
     upsert_fixtures,
     upsert_league_standings,
 )
+from app.prediction.elo_ratings import clear_elo_ratings
 
 # tags=[...] groups these endpoints under one heading in the Swagger UI (/docs).
 # dependencies=[...] applies the token check to EVERY endpoint on this router, so a
@@ -103,6 +104,7 @@ async def import_fixtures(season: int = DEFAULT_SEASON, db: Session = Depends(ge
             for key in totals:
                 totals[key] += stats[key]
     db.commit()  # one commit = one all-or-nothing transaction
+    clear_elo_ratings()  # after the commit, so the next ratings see the new matches
     return {
         "message": f"Imported fixtures for {len(competitions_report)} competitions.",
         "season": season,

@@ -4,7 +4,16 @@ from datetime import datetime
 import pytest
 
 from app.database import tables
-from app.prediction.elo_ratings import EloRatings, counts_for_elo
+from app.config import settings
+from app.constants import ELO_MAX_SAVED_SEASONS, TARGET_LEAGUE_IDS
+from app.football_api_import import import_endpoints
+from app.prediction import elo_ratings
+from app.prediction.elo_ratings import (
+    EloRatings,
+    clear_elo_ratings,
+    counts_for_elo,
+    get_elo_ratings,
+)
 
 
 def add_league_and_teams(db_session):
@@ -107,3 +116,60 @@ def test_only_played_matches_up_to_the_season_count(db_session):
     elo = EloRatings(db_session, 2024)
 
     assert elo.get_matches_played(1) == 2
+
+
+def test_ratings_are_computed_once_per_season(db_session):
+    """The second call reuses the first result, another season does not."""
+    first = get_elo_ratings(db_session, 2024)
+
+    assert get_elo_ratings(db_session, 2024) is first
+    assert get_elo_ratings(db_session, 2023) is not first
+
+
+def test_importing_matches_refreshes_the_ratings(client, db_session, monkeypatch):
+    """A new match counts right after the import, not before."""
+
+    async def fake_fetch_fixtures(client, league_id, season):
+        return []
+
+    monkeypatch.setattr(import_endpoints, "fetch_fixtures", fake_fetch_fixtures)
+    add_league_and_teams(db_session)
+    # An import needs every tracked competition in the database.
+    for league_id, name in TARGET_LEAGUE_IDS.items():
+        if league_id != 39:
+            db_session.add(tables.League(id=league_id, name=name, country="World"))
+    add_match(db_session, 1, 1, 2, 2, 0)
+    db_session.commit()
+    assert get_elo_ratings(db_session, 2024).get_matches_played(1) == 1
+
+    add_match(db_session, 2, 1, 2, 2, 0, day=2)
+    db_session.commit()
+    assert get_elo_ratings(db_session, 2024).get_matches_played(1) == 1
+
+    response = client.post(
+        "/import-fixtures", headers={"X-Import-Token": settings.IMPORT_TOKEN}
+    )
+    assert response.status_code == 200
+    assert get_elo_ratings(db_session, 2024).get_matches_played(1) == 2
+
+
+def test_import_during_the_computation_is_not_lost(db_session, monkeypatch):
+    """Ratings started before an import must not be reused after it."""
+
+    class RatingsInterruptedByImport:
+        def __init__(self, db, season):
+            clear_elo_ratings()
+
+    monkeypatch.setattr(elo_ratings, "EloRatings", RatingsInterruptedByImport)
+    old = get_elo_ratings(db_session, 2024)
+    monkeypatch.undo()
+
+    assert get_elo_ratings(db_session, 2024) is not old
+
+
+def test_only_a_few_seasons_are_kept_in_memory(db_session):
+    """Asking for made-up seasons must not fill the memory."""
+    for season in range(3000, 3000 + ELO_MAX_SAVED_SEASONS + 5):
+        get_elo_ratings(db_session, season)
+
+    assert len(elo_ratings._saved_ratings) == ELO_MAX_SAVED_SEASONS

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.constants import ELO_DRAW_FACTOR, ELO_HOME_ADVANTAGE, ELO_SIMILAR_MATCHES
 from app.prediction import elo_math
-from app.prediction.elo_ratings import EloRatings
+from app.prediction.elo_ratings import get_elo_ratings
 from app.prediction.model_interface import PredictionModel
 
 
@@ -25,7 +25,7 @@ class EloModel(PredictionModel):
 
     def __init__(self, db: Session, league_id: int, season: int):
         super().__init__(db, league_id, season)
-        self.elo = EloRatings(db, season)
+        self.elo = get_elo_ratings(db, season)
 
         if not self.elo.matches_history:
             raise ValueError(f"No played matches up to season {season}.")
@@ -64,7 +64,9 @@ class EloModel(PredictionModel):
             matches = self.away_wins
 
         distance = np.abs(matches[:, 0] - expected)
-        nearest = np.argsort(distance)[:ELO_SIMILAR_MATCHES]
+        count = min(ELO_SIMILAR_MATCHES, len(matches))
+        # Finds the closest ones without sorting the whole history.
+        nearest = np.argpartition(distance, count - 1)[:count]
         return matches[nearest, 1:]
 
     def sample(

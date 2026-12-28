@@ -16,6 +16,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import tables  # noqa: F401
 from app.database.connection import Base, get_db
 from app.main import app
+from app.prediction.elo_ratings import clear_elo_ratings
 
 # 1. TEST ENGINE — a throwaway SQLite database that lives entirely in RAM.
 #    Completely separate from the real PostgreSQL engine in database/connection.py,
@@ -61,6 +62,7 @@ app.dependency_overrides[get_db] = override_get_db
 def reset_database():
     """Create all tables before each test, drop them all afterwards."""
     Base.metadata.create_all(bind=engine)  # before: fresh, empty tables
+    clear_elo_ratings()  # kept in memory, so they would outlive the tables
     yield  # the test runs at this point
     Base.metadata.drop_all(bind=engine)  # after: wipe everything for the next test
 
