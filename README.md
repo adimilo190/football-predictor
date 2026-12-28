@@ -21,16 +21,17 @@ leagues — a full-stack project built with FastAPI, React and PostgreSQL.
 ## What it does
 
 - **League tables** for the Premier League, La Liga, Serie A, Bundesliga, Ligue 1 and
-  Primeira Liga, with a season selector covering 2022–2026.
+  Primeira Liga, with a season selector covering 2022–2026 and each team's Elo rank.
 - **Cup brackets** rendered as tournament trees for six domestic cups and the three UEFA
   competitions, with two-legged ties folded into a single node and aggregate scores.
-- **Team pages** — search any of ~2,000 teams and see its latest results and upcoming
-  fixtures across every competition it plays in.
-- **Match predictor** — pick two teams from the same league and get the probability of a
-  home win, draw or away win, plus the five most likely scorelines.
+- **Team pages** — search any of ~2,000 teams and see its Elo rating and rank, its latest
+  results and upcoming fixtures across every competition it plays in.
+- **Match predictor** — pick two teams (with Elo also from different leagues) and get the
+  probability of a home win, draw or away win, plus, with Poisson, the five most likely
+  scorelines.
 
 The database holds 15 competitions, ~2,000 teams, league tables for seasons 2022–2026 and
-~8,200 matches for seasons 2024–2026, all imported from
+~21,500 matches for the same seasons, all imported from
 [API-Football](https://www.api-football.com/) and stored locally rather than proxied, so
 the app never depends on a third-party API at request time.
 
@@ -78,7 +79,12 @@ matches and the late rounds of domestic cups.
 3. **Goals** (for the simulator) — drawn from the 1000 past matches closest in expected
    score that ended with the same outcome.
 
-European cups link the leagues, so this model can compare teams across them.
+European cups link the leagues, so this model can compare teams across them. Each league
+has its own starting rating, fitted to European matches of 2022–2024: league matches alone
+say nothing about how strong a whole league is. On 189 matches between the six leagues
+from 2025/26 and 2026/27, this lowered log-loss from 0.985 to 0.963.
+
+The rating also gives each team a rank, from Bronze to Elite, once it has 30 matches.
 
 ### Which one is better
 
@@ -161,7 +167,8 @@ A few decisions worth calling out:
 | `GET` | `/leagues/{id}/fixtures?season=` | Flat list of matches |
 | `GET` | `/leagues/{id}/bracket?season=&knockout_only=` | Matches grouped by round |
 | `GET` | `/leagues/{id}/seasons` | Seasons available for that competition |
-| `GET` | `/teams?search=` | Team search by name |
+| `GET` | `/teams?search=` | Team search by name, with each team's Elo |
+| `GET` | `/teams/{id}` | One team with its Elo rating and rank |
 | `GET` | `/teams/{id}/past-matches?last=` | Latest finished matches |
 | `GET` | `/teams/{id}/future-matches?next=` | Upcoming fixtures |
 | `GET` | `/predict?home_id=&away_id=&league_id=&season=` | Match prediction (`&model=poisson` or `elo`) |

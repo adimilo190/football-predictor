@@ -326,16 +326,16 @@ reason to round, colour scales in Tailwind, and reading a probability matrix.
 
 - [x] **Match history** — league fixtures for 2022–2025, imported locally and on production (21,558 matches in each, compared one by one)
 - [x] **Elo ratings** (Session 23, log `sessions/session-23.md`) — one number per team, updated after every match. European cups link the leagues, so it is also the first cross-league model. On 2159 league matches it beats Poisson: log-loss 0.979 against 0.996
-- [ ] **League strength in Elo** (Session 24, before the ranks, because it changes the ratings) — a different
-  starting rating for each league. Between leagues Elo is barely better than guessing (log-loss 1.021 against
-  1.035 on 509 European matches): it underrates the Premier League and overrates the Primeira Liga
-- [ ] **Elo and ranks in the UI** (Session 24) — the team search shows each team's rating
+- [x] **League strength in Elo** (Session 24, log `sessions/session-24.md`) — a different starting rating for
+  each league, from 1080 (Premier League) to 930 (Primeira Liga), 920 for teams from outside our leagues.
+  Fitted on seasons 2022-2024; on 189 matches between our leagues from 2025-2026 log-loss fell from 0.985 to 0.963
+- [x] **Elo and ranks in the UI** (Session 24) — the team search and the team page show each team's rating
   and the number of matches it was built from; both hidden below 30 matches or with no rating
   - Ranks: Unranked (no rating or fewer than 30 matches), Bronze 1-3, Silver 1-3, Gold 1-3, Platinum 1-3, Elite (1300+);
-    3 is the highest step, so Gold 3 is better than Gold 1
-  - Shown as graphics in the team search and in the league tables; the design comes later
+    3 is the highest step, so Gold 3 is better than Gold 1. Each step is 40 points wide
+  - Shown as badges in the team search, in the league tables and on the team page: the colour is the rank, the stars are the step
   - A league table of season S uses the ratings built from seasons <= S, not today's
-- [ ] **Dixon-Coles** — all strengths fitted together, so the quality of opponents counts, with recent matches weighing more
+- [ ] **Dixon-Coles** (Session 25) — all strengths fitted together, so the quality of opponents counts, with recent matches weighing more
 - [ ] **Bookmaker-style odds** (right after Dixon-Coles) — next to a model's match prediction, the decimal
   odds that model would give for home win / draw / away win: `1 / probability`, so 50% becomes 2.00.
   Works for every model, because each one already returns the three probabilities

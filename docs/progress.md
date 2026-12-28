@@ -766,3 +766,27 @@
   through the API, the changed pages in the browser.
 * **Still open**: ranks need their rating thresholds (Session 24); the Pro plan ends on
   27 Jan 2027, after which the data freezes mid-season.
+
+## Session 24 (2026-12-28) — League strength in Elo, ranks and badges
+
+* [x] **Each league has its own starting rating** (`ELO_LEAGUE_START_RATINGS`): 1080 for the
+  Premier League, 1030 for La Liga, Serie A and the Bundesliga, 1000 for Ligue 1, 930 for
+  the Primeira Liga, 920 for teams from outside. League matches barely change a league's
+  average, so the gap has to be there from the start.
+* [x] **Ranks** (`elo_ranks.py`): Bronze, Silver, Gold and Platinum in three steps of 40
+  points each, Elite from 1300, Unranked below 30 matches.
+* [x] **Elo in the API**: an `elo` object (rank, rating, matches played) in the team search
+  and the league tables, and a new `GET /teams/{id}`. A table of season S uses the ratings
+  from seasons up to S.
+* [x] **Rank badges** in the league tables, the team search and on the team page: an SVG
+  drawn in `EloRankBadge.tsx`, where the colour is the rank and the stars are the step.
+* [x] **No leading underscores in names**: `saved_ratings`, `expected_goals`, `score_matrix`.
+* **Measured** (a throwaway script; fitted on European matches of 2022-2024, checked on
+  2025-2026): log-loss between our leagues fell from 0.985 to 0.963 on 189 matches, a gain
+  of 0.022 with a 95% interval of 0.003-0.041. Within leagues nothing got worse.
+* **Tried and left out**: a bigger home advantage in European matches, as its gain was
+  within chance.
+* **Quality**: pytest 71/71 (was 60), Ruff, prettier, oxlint and `tsc -b` clean; the changed
+  pages checked in the browser.
+* **Still open**: the team search lists its first 20 results alphabetically, so "ar" does not
+  show Arsenal; the league table is too wide for a phone; the Pro plan ends on 27 Jan 2027.
